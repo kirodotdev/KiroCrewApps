@@ -631,6 +631,23 @@
         "developer-tools"
       ],
       "note": "Individual author; public repo, MIT, pinned to 0.1.0 (e1525fc). Read-only: reads the gateway's usage/tokens shards, crons.json job names, session-log titles and the gateway's cached credit figures. GET-only Python routes; needs a trust grant. No storage, network, cron or MCP."
+    },
+    {
+      "name": "multiplex",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/Premshay/kirocrew-multiplex",
+        "ref": "68f158fcfc86f81ca202f6e8dfe85d528bca61a2"
+      },
+      "author": {
+        "name": "Premshay",
+        "url": "https://github.com/Premshay",
+        "kind": "person"
+      },
+      "categories": [
+        "agents-automation"
+      ],
+      "note": "Individual author; public repo, MIT, pinned to the v0.1.1 commit. Cross-agent session overview with checkpoints. In-gateway Python backend, needs a trust grant; reads bounded head/tail metadata of Claude/Codex transcripts inside declared workspace roots. No network, cron, skills or MCP."
     }
   ],
   "removed": [],
