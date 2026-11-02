@@ -648,6 +648,23 @@
         "agents-automation"
       ],
       "note": "Individual author; public repo, MIT, pinned to the v0.1.1 commit. Cross-agent session overview with checkpoints. In-gateway Python backend, needs a trust grant; reads bounded head/tail metadata of Claude/Codex transcripts inside declared workspace roots. No network, cron, skills or MCP."
+    },
+    {
+      "name": "workflow-lens",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/Premshay/kirocrew-workflow-lens",
+        "ref": "3d17ac8bed1c8fdad46a4c7c3fa4e92d5500c709"
+      },
+      "author": {
+        "name": "Premshay",
+        "url": "https://github.com/Premshay",
+        "kind": "person"
+      },
+      "categories": [
+        "agents-automation"
+      ],
+      "note": "Individual author; public repo, MIT, pinned to 2.0.2. Read-only: reads Claude Code workflow files under ~/.claude/projects, so it shows nothing for other harnesses. GET-only Python routes; needs agent.apps_allow_third_party. Launcher only prefills the composer. No storage, network, cron or MCP."
     }
   ],
   "removed": [],
