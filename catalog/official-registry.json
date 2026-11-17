@@ -898,6 +898,24 @@
         "research-writing"
       ],
       "note": "Keenable (keenableai), the vendor; public repo, MIT; pinned to the reviewed main commit (no tags). Declarations only: one skill and one remote MCP server the vendor runs at api.keenable.ai, whose tools can change with no re-pin. No backend, hooks, cron or UI; needs a trust grant."
+    },
+    {
+      "name": "prism",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/aws-samples/sample-prism-d1-velocity.git",
+        "ref": "7c62ce796831f4d591b6f218c3e7cb03f7113533",
+        "subdir": "kirocrew-app"
+      },
+      "author": {
+        "name": "aws-samples",
+        "url": "https://github.com/aws-samples",
+        "kind": "org"
+      },
+      "categories": [
+        "developer-tools"
+      ],
+      "note": "Third-party AWS sample (MIT), app 0.4.7, commit-pinned. onInstall: npm i -g @prism-d1/cli if Node 22+ (no sudo), else prints the command and succeeds; writes always-on steering ~/.kiro/steering/prism-codewatch.md, removed on uninstall. Local stdio MCP server prism. No network/agents, 1 script cron."
     }
   ],
   "removed": [],
