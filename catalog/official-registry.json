@@ -603,7 +603,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-kiro-reviewer",
-        "ref": "a3fecbebaae949a3b48105814cbe4ea99498bced"
+        "ref": "c04a271d74c089669f78aa4200e1cca9059d9ad7"
       },
       "categories": [
         "developer-tools"
@@ -613,7 +613,7 @@
         "url": "https://github.com/KiroCrewCaptain",
         "kind": "org"
       },
-      "note": "New first-party app. Pre-PR AI code review on the Kiro review service: page, MCP tools, code-review skill and a gateway route hook. The page uses Crew's Kiro sign-in; the MCP tools need a Kiro API key."
+      "note": "First-party app. Pre-PR AI code review on the Kiro review service: page, MCP tools, code-review skill and a gateway route hook. The page uses Crew's Kiro sign-in and asks kiroOperations (8 review operations, Crew 0.14+); the MCP tools need a Kiro API key. macOS, Linux, Windows."
     }
   ],
   "removed": [],
