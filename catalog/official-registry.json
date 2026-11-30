@@ -586,7 +586,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/iamwhatever/kirocrew-app-mood-music",
-        "ref": "174f7b8e2c6011020978d0b6bbd43b137f5fd100"
+        "ref": "c9d5e90e70345ad360bdd58cc9ffc600c9aa6265"
       },
       "author": {
         "name": "iamwhatever",
@@ -596,7 +596,24 @@
       "categories": [
         "other"
       ],
-      "note": "Mood-matched songs in Crew browser (YouTube/bilibili); page shows buddy's browser. Buddy chat hidden, in Crew memory. Individual author. Backend, song-end hook, UI, 1 agent, 1 skill. Asks sessionApproval, hiddenSessions, chatSlots, browserSites, browser:view. Needs KiroCrew#39018, #39943, #40261."
+      "note": "Mood-matched songs in Crew browser (YouTube, bilibili, Spotify, Amazon/Apple Music, SoundCloud). Buddy chat hidden. Solo author. Backend, song-end hook, UI, 2 agents, 1 skill. Asks sessionApproval, hiddenSessions, chatSlots, browserSites, browserRecipes (opt-in), browser:view. Needs Crew 0.14.0+."
+    },
+    {
+      "name": "kiro-code-reviewer",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/KiroCrewCaptain/kirocrew-app-kiro-reviewer",
+        "ref": "c04a271d74c089669f78aa4200e1cca9059d9ad7"
+      },
+      "categories": [
+        "developer-tools"
+      ],
+      "author": {
+        "name": "Kiro Crew",
+        "url": "https://github.com/KiroCrewCaptain",
+        "kind": "org"
+      },
+      "note": "First-party app. Pre-PR AI code review on the Kiro review service: page, MCP tools, code-review skill and a gateway route hook. The page uses Crew's Kiro sign-in and asks kiroOperations (8 review operations, Crew 0.14+); the MCP tools need a Kiro API key. macOS, Linux, Windows."
     },
     {
       "name": "crew-calendar",
