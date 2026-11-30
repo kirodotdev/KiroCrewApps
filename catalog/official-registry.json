@@ -603,7 +603,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-kiro-reviewer",
-        "ref": "0e712f17cd746b86f4873349cefb81c9259db2e8"
+        "ref": "52226082583744e8377276ddcef3fa0e2bbabd68"
       },
       "categories": [
         "developer-tools"
