@@ -192,6 +192,23 @@
       "note": "Replaces the Cmd+K surface, so it declares ui.overlays and no page. Without a row here it is absent from Discover AND from the launcher's own app list, leaving a Library row as its only trace."
     },
     {
+      "name": "commit-oracle",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/reprodev/commit-oracle",
+        "ref": "2baadcfa6c73d4db47ead69a80726685f46e13d2"
+      },
+      "categories": [
+        "developer-tools"
+      ],
+      "author": {
+        "name": "ReproDev",
+        "url": "https://github.com/reprodev",
+        "kind": "person"
+      },
+      "note": "Individual author; public repo, MIT, pinned to a main commit; needs a trust grant. In-gateway Python backend keeps up to 60 readings; no process or network. Two crons (each needs a project path) run its agent, whose allowlist grants only exact read-only git log/shortlog/rev-list/ls-files/grep forms."
+    },
+    {
       "name": "crew-companion",
       "source": {
         "type": "git",
