@@ -54,6 +54,23 @@
       "note": "Community app by an individual author. Pinned to the release branch because main deliberately tracks no build output - release is main plus one generated commit carrying frontend/dist and ui/dist, so the install needs no Node on the target machine."
     },
     {
+      "name": "agent-rd-team",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/JiaDe-Wu/agent-rd-team",
+        "ref": "b9e8c3578dbceee1f68f64f0d35ee711004cc9fb"
+      },
+      "author": {
+        "name": "JiaDe-Wu",
+        "url": "https://github.com/JiaDe-Wu",
+        "kind": "person"
+      },
+      "categories": [
+        "agents-automation"
+      ],
+      "note": "Individual author; public repo, Apache-2.0, v0.14.0 commit. In-process Python backend; enable asks to trust this app alone. sessionApproval for its own role sessions; checks, site and git use Kiro Crew's sandboxed spawn; runs/ and state/ are agentReadOnlyDirs. English; macOS/Linux, git, Node 22."
+    },
+    {
       "name": "agent-worlds",
       "source": {
         "type": "git",
