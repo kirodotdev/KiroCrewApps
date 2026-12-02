@@ -431,7 +431,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-spec-builder",
-        "ref": "519b8a6dc49e7d39a23801838ec5ed12ec41781a"
+        "ref": "d23249373e9fedc8f4d5c3d828edb376a52f396a"
       },
       "categories": [
         "developer-tools"
