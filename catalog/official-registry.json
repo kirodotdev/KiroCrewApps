@@ -552,7 +552,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/chhanz/html-studio",
-        "ref": "64f2e813c6f077ef20cc607e07028949728ee861"
+        "ref": "5cb3e6df0071a6d29a7a78e6b194cebc1b3f41bc"
       },
       "author": {
         "name": "chhanz",
@@ -562,7 +562,7 @@
       "categories": [
         "productivity"
       ],
-      "note": "Community app by an individual author; public repo, Apache-2.0. View, edit, check and present HTML slide decks beside the agent that writes them. Pinned to a release-v<version> branch commit, which carries the built UI (main is sources only). Python stdlib backend, one skill, no cron."
+      "note": "Individual author; public repo, Apache-2.0. View, edit, check and present HTML slide decks beside the agent that writes them. Pinned to a release-v<version> commit carrying the built UI. Python stdlib backend, one skill, no cron; writes to a user session only if the owner links it to a deck."
     },
     {
       "name": "aidlc-studio",
