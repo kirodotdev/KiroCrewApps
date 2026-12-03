@@ -58,7 +58,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-agent-worlds",
-        "ref": "433c1e48900b816aa7ff87f400adc6d5dec2eff4"
+        "ref": "9ba160acbb485894f9a8e7dfbe4cc8da5cd36951"
       },
       "categories": [
         "agents-automation"
@@ -91,7 +91,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-auto-research",
-        "ref": "a4688e7331d3a280d56e90eedfbd437601f9de52"
+        "ref": "294c180516082b746dabd79f77007f854f103786"
       },
       "categories": [
         "research-writing"
@@ -179,7 +179,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-crew-companion",
-        "ref": "2eb2e98469149ea740d7f82b6df701dbf872c9a3"
+        "ref": "e84d68868399647b39fa837e935debe18041c9b4"
       },
       "categories": [
         "other"
@@ -196,7 +196,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-design-critique",
-        "ref": "092451a698caad5708379bca5437c58d5cf6f1d9"
+        "ref": "0f54434d28a2fb8515d9b39878eef29bbd07646b"
       },
       "categories": [
         "productivity"
@@ -213,7 +213,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-design-tweak",
-        "ref": "deff125f4abf4657575f7c03f289bb25d3e37a8d"
+        "ref": "03a79a52ab2e670b2e72d658408b15611acae2c2"
       },
       "categories": [
         "developer-tools"
@@ -280,7 +280,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-md-notebook",
-        "ref": "ad86662fc977fa3c459a4477021d9076d000d650"
+        "ref": "c9bbf17202a15311111a68c6052e3852667d1246"
       },
       "categories": [
         "productivity"
@@ -297,7 +297,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-meetings",
-        "ref": "a1e710690930abc025f051a97e20fe9db502d7f7"
+        "ref": "8de3b7b631ce9221aa6b2e745029513425f818dd"
       },
       "categories": [
         "productivity"
@@ -313,7 +313,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-mochi",
-        "ref": "5db17b967894c411621ea6dcfba294da262d4173"
+        "ref": "692a8053cd06914ba5bb0266647e3d4a6945721e"
       },
       "categories": [
         "other"
@@ -347,7 +347,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-papyrus",
-        "ref": "36e0bc725796e37240fc854eaf905948ab1c4c7a"
+        "ref": "ffc0d1c247452018009353b796a78ae0d95b757a"
       },
       "categories": [
         "research-writing"
@@ -380,7 +380,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-pptx-maker",
-        "ref": "9364340f4f755d2cbf18f36b45d1cda3c6d743a6"
+        "ref": "1928fde9dd1b7008d1ed8656c0b8898d4b5a3bf0"
       },
       "categories": [
         "research-writing"
@@ -431,7 +431,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-spec-builder",
-        "ref": "79de0b4e3581bcbde1a021d9a335c63f45a44f30"
+        "ref": "d23249373e9fedc8f4d5c3d828edb376a52f396a"
       },
       "categories": [
         "developer-tools"
