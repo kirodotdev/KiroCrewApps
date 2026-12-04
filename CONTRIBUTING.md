@@ -15,7 +15,7 @@ differently:
 
 | Shape | What it touches | What reviewers look for |
 |---|---|---|
-| **Listing an app** (third- or first-party) | `catalog/official-registry.json`, `catalog/editorial.json` | Is the app real, installable, and in the right category |
+| **Listing an app** (third- or first-party) | `catalog/official-registry.json` | Is the app real, installable, and in the right category |
 | **Editorial curation** | `catalog/editorial.json` | Does the Discover layout still partition cleanly |
 | **Contract or tooling** | `schema/`, `tools/`, `tests/` | Does the gate still reject what it should |
 
@@ -28,9 +28,9 @@ installable as published. An entry is two fields:
 { "name": "my-app", "source": { "type": "git", "url": "https://github.com/org/my-app.git", "ref": "main" } }
 ```
 
-Then set `"categories"` on that same entry, naming exactly one category id that
-`catalog/editorial.json` declares. See the README for why membership lives on the
-app rather than in a separate list.
+Then set `"categories"` on that same entry, naming exactly one category ID from
+[`catalog/category-order.json`](catalog/category-order.json). See the README for
+why membership lives on the app rather than in a separate list.
 
 What a reviewer will check, so you can check it first:
 

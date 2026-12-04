@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.crew.kiro.dev/appstore/official-registry-v1.schema.json",
   "title": "KiroCrew official app registry",
-  "description": "Curated app catalog. Answers exactly two questions per app: WHAT it is (identity) and WHERE its bytes come from (source). Everything else is either GENERATED at publish time from the app's own app.json, or belongs in editorial.json (presentation) -- never hand-authored here. This document must not name other registries (catalog sources come from owner config or the build-time edition seam), must not carry presentation (that is editorial.json), and must not carry executable strings (the client never runs a command supplied by a fetched document).",
+  "description": "Published app catalog. It carries each app's identity, source, and curator-assigned category membership alongside display fields baked at publish time. Category IDs and rail order live in category-order.json. The layout of featured apps lives in editorial.json. This document must not name other registries (catalog sources come from owner config or the build-time edition seam) and must not carry executable strings (the client never runs a command supplied by a fetched document).",
 
   "$ref": "#/$defs/registryDocument",
 
@@ -59,7 +59,7 @@
     },
 
     "entry": {
-      "description": "AUTHORED: name + source. GENERATED at publish from the app's app.json: everything below the divider. A curator never types the generated fields, and an app author never edits this document.",
+      "description": "The authored catalog supplies the app's name, source, category membership, and any author override. At publish time, the pipeline resolves the source and bakes app metadata. A curator never types the generated fields, and an app author never edits this document.",
       "type": "object",
       "additionalProperties": false,
       "required": ["name", "source"],
@@ -149,7 +149,7 @@
     },
 
     "categoryId": {
-      "description": "A category id, as declared in editorial.json. Deliberately not an enum here: the taxonomy lives in one document, and copying it into this schema would be a second source of truth that drifts. Existence is checked cross-document at publish.",
+      "description": "A category ID declared in category-order.json. The publish pipeline validates membership against that document before baking the registry.",
       "type": "string",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
       "maxLength": 40
