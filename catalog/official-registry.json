@@ -143,7 +143,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-code-review-sage",
-        "ref": "711261d196f5ea4fa8027bbaa0e4991b11f3d402"
+        "ref": "a86efecafdb25e4af99eda28e5d3ba2c560f9a07"
       },
       "categories": [
         "developer-tools"
