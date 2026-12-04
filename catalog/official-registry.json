@@ -513,6 +513,23 @@
       "note": "Plain-text todo.txt manager over a local file; public repo, individual author. Backend and UI only, no skills and no install hooks."
     },
     {
+      "name": "video-builder-team",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/JiaDe-Wu/video-builder-team",
+        "ref": "9ec70a8446c8bf3c0e3fce88ba3a4dd48c81c67c"
+      },
+      "author": {
+        "name": "JiaDe-Wu",
+        "url": "https://github.com/JiaDe-Wu",
+        "kind": "person"
+      },
+      "categories": [
+        "agents-automation"
+      ],
+      "note": "Individual author; Apache-2.0, v0.5.0; needs a trust grant. In-gateway backend, 18 agents; sessionApproval: role sessions in Trust. Runs what they write in the standard sandbox; own writes follow no link; state agent-read-only. Narration to Polly/Edge. Kiro Crew 0.14.0+; Node 22+, ffmpeg, Chrome."
+    },
+    {
       "name": "dynatrace",
       "source": {
         "type": "git",
