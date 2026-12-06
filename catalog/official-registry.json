@@ -263,7 +263,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-issue-radar",
-        "ref": "51a5dc353fae29c5af25d272dd119174998c174f"
+        "ref": "2143e8f37b908d86132a1ff6ba6e3af6bf5822dd"
       },
       "categories": [
         "developer-tools"
