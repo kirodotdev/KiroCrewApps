@@ -330,7 +330,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-ops-mission-control",
-        "ref": "92e26de80e09f5ce1cbb2051eab43bd5c919eb31"
+        "ref": "25fc635db029cfde73da364e747c6431296cd24e"
       },
       "categories": [
         "oncall-ops"
