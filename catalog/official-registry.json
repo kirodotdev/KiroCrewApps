@@ -229,7 +229,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-dev-fleet",
-        "ref": "9eb46b5fa9ce4409a9de87027b02620588cecef3"
+        "ref": "03dd8a8162b23c4696d781bed3161f2fc756022a"
       },
       "categories": [
         "developer-tools"
