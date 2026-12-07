@@ -665,6 +665,23 @@
         "agents-automation"
       ],
       "note": "Individual author; public repo, MIT, pinned to 2.0.2. Read-only: reads Claude Code workflow files under ~/.claude/projects, so it shows nothing for other harnesses. GET-only Python routes; needs agent.apps_allow_third_party. Launcher only prefills the composer. No storage, network, cron or MCP."
+    },
+    {
+      "name": "secret-santa",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/prateek98121/kirocrew-app-secret-santa",
+        "ref": "v0.1.0"
+      },
+      "author": {
+        "name": "prateek98121",
+        "url": "https://github.com/prateek98121",
+        "kind": "person"
+      },
+      "categories": [
+        "other"
+      ],
+      "note": "Individual author; public repo, Apache-2.0, pinned to the v0.1.0 tag. Gift exchange with per-person secret words. In-gateway Python routes behind the owner gate, stores one JSON file in the app's data folder, so it needs a trust grant. No network, cron or MCP."
     }
   ],
   "removed": [],
