@@ -2008,15 +2008,13 @@ def publish(
     registry_path = CATALOG_DIR / "official-registry.json"
     editorial_path = CATALOG_DIR / "editorial.json"
     order_path = CATALOG_DIR / "category-order.json"
-    # Optional: without it the store keeps name order, so a catalog that has
-    # never been measured still publishes.
+    # Required, not optional: the upload syncs without deleting, so leaving the
+    # file out would keep serving the previous scores rather than withdraw
+    # them. The gate reports a missing file as an error.
     scores_path = CATALOG_DIR / "usage-scores.json"
-    has_scores = scores_path.exists()
 
     # Never publish something the gate would reject.
-    pre = validate(
-        registry_path, editorial_path, order_path, scores_path if has_scores else None
-    )
+    pre = validate(registry_path, editorial_path, order_path, scores_path)
     findings.errors.extend(pre.errors)
     findings.warnings.extend(pre.warnings)
     if pre.errors:
@@ -2075,10 +2073,8 @@ def publish(
 
     editorial_doc = build_editorial(authored_editorial, now, art, findings)
     order_doc = build_category_order(authored_order, now)
-    scores_doc = (
-        build_usage_scores(json.loads(scores_path.read_text(encoding="utf-8")), now)
-        if has_scores
-        else None
+    scores_doc = build_usage_scores(
+        json.loads(scores_path.read_text(encoding="utf-8")), now
     )
 
     # The output is held to the PUBLISHED contract, which is stricter than the
@@ -2096,13 +2092,12 @@ def publish(
         "published category-order",
         findings,
     )
-    if scores_doc is not None:
-        check_schema(
-            scores_doc,
-            SCHEMA_DIR / "usage-scores.schema.json",
-            "published usage-scores",
-            findings,
-        )
+    check_schema(
+        scores_doc,
+        SCHEMA_DIR / "usage-scores.schema.json",
+        "published usage-scores",
+        findings,
+    )
     if findings.errors:
         return findings
 
@@ -2111,8 +2106,7 @@ def publish(
         "editorial.json": canonical_bytes(editorial_doc),
         "category-order.json": canonical_bytes(order_doc),
     }
-    if scores_doc is not None:
-        artifacts["usage-scores.json"] = canonical_bytes(scores_doc)
+    artifacts["usage-scores.json"] = canonical_bytes(scores_doc)
 
     if dry_run:
         findings.warn("dry run: refs not resolved, fields not baked, nothing signed")

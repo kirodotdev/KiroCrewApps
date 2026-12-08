@@ -33,7 +33,7 @@ in the KiroCrew repository. This README covers the mechanics.
 | `catalog/official-registry.json` | **Authored** app catalog — the file curators edit |
 | `catalog/editorial.json` | **Authored** Discover layout — which apps are featured, and how |
 | `catalog/category-order.json` | **Authored** order of the category rail, and nothing else |
-| `catalog/usage-scores.json` | **Generated** per-app usage score for Discover's Recommended order, written by Kiro Crew's `scripts/build_app_usage_scores.py`; optional |
+| `catalog/usage-scores.json` | **Generated** per-app usage score for Discover's Recommended order, written by Kiro Crew's `scripts/build_app_usage_scores.py`; required to publish |
 | `schema/authored-registry.schema.json` | Contract for authored input (what a human may write) |
 | `schema/official-registry.schema.json` | Contract for the **published** document (the wire format) |
 | `schema/editorial.schema.json` | Contract for the editorial feed |
@@ -289,8 +289,7 @@ KIROCREW_REGISTRY_KMS_KEY_ID=alias/kirocrew-apps-registry python tools/publish.p
 ```
 
 Output is `official-registry.json`, `editorial.json`, `category-order.json`,
-`usage-scores.json` when `catalog/usage-scores.json` exists, and a `.sig`
-sidecar for each.
+`usage-scores.json`, and a `.sig` sidecar for each.
 
 The private half never leaves KMS. Publishing asks for a signature over a digest
 it computed; it cannot read key material, so access to a runner buys signing for

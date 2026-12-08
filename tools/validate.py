@@ -309,8 +309,10 @@ def validate(
 ) -> Findings:
     """Validate the authored documents.
 
-    ``usage_scores_path`` is optional: the scores are published when the file
-    exists, and the store keeps name order when it does not.
+    ``usage_scores_path`` is optional here so a caller can check the three core
+    documents alone. The command line and the publish step always pass it: the
+    file is required, because publishing syncs without deleting, so a missing
+    file could never withdraw scores already served.
     """
     findings = Findings()
 
@@ -345,18 +347,16 @@ def validate(
     if usage_scores_path is not None:
         scores_doc = load_json(usage_scores_path, findings)
         if scores_doc is not None:
-            before = len(findings.errors)
             check_schema(
                 scores_doc,
                 SCHEMA_DIR / "usage-scores.schema.json",
                 "usage-scores",
                 findings,
             )
-            if (
-                len(findings.errors) == before
-                and isinstance(scores_doc, dict)
-                and isinstance(registry, dict)
-            ):
+            # Cross-checks assume every document is the right shape, the registry
+            # included: an invalid registry (say `apps: null`) has already been
+            # reported, and walking it here would crash instead.
+            if findings.ok and isinstance(scores_doc, dict) and isinstance(registry, dict):
                 check_usage_scores(scores_doc, registry, findings)
 
     return findings
@@ -374,7 +374,7 @@ def main(argv: list[str]) -> int:
         registry_path,
         editorial_path,
         order_path,
-        scores_path if scores_path.exists() else None,
+        scores_path,
     )
 
     for warning in findings.warnings:

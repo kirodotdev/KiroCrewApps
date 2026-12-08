@@ -58,6 +58,29 @@ def test_a_name_that_is_not_an_app_id_is_refused(tmp_path: Path, name: str) -> N
     assert any(e.startswith("usage-scores:") for e in findings.errors), findings.errors
 
 
+def test_more_than_2000_scores_is_refused(tmp_path: Path) -> None:
+    many = {f"app-{i}": 0.1 for i in range(2001)}
+    findings = run(tmp_path, scores_doc(many))
+    assert any(e.startswith("usage-scores:") for e in findings.errors), findings.errors
+
+
+def test_2000_scores_is_accepted(tmp_path: Path) -> None:
+    many = {f"app-{i}": 0.1 for i in range(2000)}
+    findings = run(tmp_path, scores_doc(many))
+    assert not [e for e in findings.errors if e.startswith("usage-scores:")], findings.errors
+
+
+def test_an_invalid_registry_skips_the_cross_check_instead_of_crashing(tmp_path: Path) -> None:
+    # `apps: null` fails the registry schema; the scores cross-check must not
+    # then walk it.
+    reg, ed, co = write_docs(tmp_path, {"schemaVersion": 1, "apps": None}, base_editorial())
+    path = tmp_path / "usage-scores.json"
+    path.write_text(json.dumps(scores_doc({"demo-app": 0.1})), encoding="utf-8")
+    findings = validate(reg, ed, co, path)
+    assert findings.errors, "the invalid registry is still reported"
+    assert not [w for w in findings.warnings if w.startswith("usage-scores")]
+
+
 def test_counts_are_not_a_field(tmp_path: Path) -> None:
     findings = run(tmp_path, scores_doc({"demo-app": 0.1}, counts={"demo-app": 300}))
     assert any(e.startswith("usage-scores:") for e in findings.errors), findings.errors
@@ -69,7 +92,7 @@ def test_a_score_for_an_unlisted_app_warns_but_publishes(tmp_path: Path) -> None
     assert any("gone-app" in w for w in findings.warnings), findings.warnings
 
 
-def test_without_the_file_the_gate_is_unchanged(tmp_path: Path) -> None:
+def test_the_core_documents_still_validate_alone(tmp_path: Path) -> None:
     reg, ed, co = write_docs(tmp_path, base_registry(app("demo-app")), base_editorial())
     assert validate(reg, ed, co).errors == []
 
@@ -88,7 +111,9 @@ def test_publish_stamps_over_authored_values_and_meets_the_schema() -> None:
 
 
 @pytest.mark.parametrize("with_scores", [True, False], ids=["with-scores", "without-scores"])
-def test_publish_emits_the_document_only_when_it_exists(tmp_path: Path, monkeypatch, with_scores) -> None:
+def test_publish_requires_the_document(tmp_path: Path, monkeypatch, with_scores) -> None:
+    """A missing file refuses the publish: the upload syncs without deleting, so
+    leaving it out would keep serving the previous scores, not withdraw them."""
     catalog = tmp_path / "catalog"
     catalog.mkdir()
     for name in ("official-registry.json", "editorial.json", "category-order.json"):
@@ -96,10 +121,18 @@ def test_publish_emits_the_document_only_when_it_exists(tmp_path: Path, monkeypa
     if with_scores:
         (catalog / "usage-scores.json").write_text(json.dumps(scores_doc({"demo-app": 0.1})), encoding="utf-8")
     monkeypatch.setattr(publish, "CATALOG_DIR", catalog)
+    # The gate names files relative to the repository root; point it at the
+    # scratch tree so a missing file can be named.
+    import validate as validate_mod
+
+    monkeypatch.setattr(validate_mod, "ROOT", tmp_path)
     out = tmp_path / "dist"
     findings = publish.publish(out, dry_run=True, key_id=None)
+    if not with_scores:
+        assert any("usage-scores.json" in e and "missing" in e for e in findings.errors), findings.errors
+        assert not (out / "usage-scores.json").exists()
+        return
     assert findings.errors == [], findings.errors
-    assert (out / "usage-scores.json").exists() is with_scores
     if with_scores:
         published = json.loads((out / "usage-scores.json").read_text(encoding="utf-8"))
         assert published["scores"] == {"demo-app": 0.1}
@@ -108,8 +141,7 @@ def test_publish_emits_the_document_only_when_it_exists(tmp_path: Path, monkeypa
 
 def test_the_committed_document_is_valid() -> None:
     path = ROOT / "catalog" / "usage-scores.json"
-    if not path.exists():
-        pytest.skip("no usage scores committed")
+    assert path.exists(), "publishing requires catalog/usage-scores.json"
     findings = Findings()
     check_schema(json.loads(path.read_text(encoding="utf-8")), SCHEMA, "usage-scores", findings)
     assert findings.errors == []
