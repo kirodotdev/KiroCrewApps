@@ -108,7 +108,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-aws-control",
-        "ref": "8382917ef0eac04d349fed4f4ad5d90329226ae7"
+        "ref": "ad399a6397ff39a7988967a414a71f173fc20eb6"
       },
       "categories": [
         "developer-tools"
