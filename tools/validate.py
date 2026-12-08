@@ -32,6 +32,7 @@ Exit code is 0 only when the catalog is publishable.
 from __future__ import annotations
 
 import json
+import math
 import sys
 from collections import Counter
 from datetime import date
@@ -278,6 +279,26 @@ def check_cross_document(
         )
 
 
+def check_finite_scores(scores_doc: Any, findings: Findings) -> None:
+    """A NaN or infinite score is an error the schema cannot see.
+
+    Python's JSON reader accepts the bare `NaN` / `Infinity` tokens, and JSON
+    Schema's `minimum` / `maximum` do not reject NaN, so such a score would pass
+    the schema and then be published as non-standard JSON that strict clients
+    refuse to parse.
+    """
+    scores = scores_doc.get("scores") if isinstance(scores_doc, dict) else None
+    if not isinstance(scores, dict):
+        return
+    bad = sorted(
+        name
+        for name, value in scores.items()
+        if isinstance(value, float) and not math.isfinite(value)
+    )
+    if bad:
+        findings.error(f"usage-scores: non-finite score for {', '.join(bad)}")
+
+
 def check_usage_scores(
     scores_doc: dict[str, Any], registry: dict[str, Any], findings: Findings
 ) -> None:
@@ -353,6 +374,7 @@ def validate(
                 "usage-scores",
                 findings,
             )
+            check_finite_scores(scores_doc, findings)
             # Cross-checks assume every document is the right shape, the registry
             # included: an invalid registry (say `apps: null`) has already been
             # reported, and walking it here would crash instead.

@@ -81,6 +81,33 @@ def test_an_invalid_registry_skips_the_cross_check_instead_of_crashing(tmp_path:
     assert not [w for w in findings.warnings if w.startswith("usage-scores")]
 
 
+@pytest.mark.parametrize("token", ["NaN", "Infinity", "-Infinity"])
+def test_a_non_finite_score_is_refused(tmp_path: Path, token: str) -> None:
+    # Python's JSON reader accepts these tokens and JSON Schema's range checks
+    # let NaN through; the gate must refuse them before they are signed.
+    reg, ed, co = write_docs(tmp_path, base_registry(app("demo-app")), base_editorial())
+    path = tmp_path / "usage-scores.json"
+    path.write_text(
+        '{"schemaVersion": 1, "scores": {"demo-app": %s}}' % token, encoding="utf-8"
+    )
+    findings = validate(reg, ed, co, path)
+    assert any(e.startswith("usage-scores:") for e in findings.errors), findings.errors
+
+
+@pytest.mark.parametrize("missing", ["schemaVersion", "scores"])
+def test_a_missing_required_key_is_refused(tmp_path: Path, missing: str) -> None:
+    doc = scores_doc({"demo-app": 0.1})
+    del doc[missing]
+    findings = run(tmp_path, doc)
+    assert any(e.startswith("usage-scores:") for e in findings.errors), findings.errors
+
+
+@pytest.mark.parametrize("version", [2, 0, "1"])
+def test_an_unsupported_schema_version_is_refused(tmp_path: Path, version) -> None:
+    findings = run(tmp_path, scores_doc({"demo-app": 0.1}, schemaVersion=version))
+    assert any(e.startswith("usage-scores:") for e in findings.errors), findings.errors
+
+
 def test_counts_are_not_a_field(tmp_path: Path) -> None:
     findings = run(tmp_path, scores_doc({"demo-app": 0.1}, counts={"demo-app": 300}))
     assert any(e.startswith("usage-scores:") for e in findings.errors), findings.errors
