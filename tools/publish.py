@@ -1899,6 +1899,16 @@ def build_category_order(authored: dict[str, Any], now: datetime) -> dict[str, A
     }
 
 
+def build_usage_scores(authored: dict[str, Any], now: datetime) -> dict[str, Any]:
+    """Stamp the usage scores for publication.
+
+    Same stamping as `build_category_order`: the scores are written by Kiro
+    Crew's `scripts/build_app_usage_scores.py`, not compiled here, so there is
+    nothing to resolve, bake or fetch.
+    """
+    return build_category_order(authored, now)
+
+
 KMS_SIGNING_ALGORITHM = "RSASSA_PKCS1_V1_5_SHA_256"
 KMS_KEY_SPEC = "RSA_3072"
 
@@ -1998,9 +2008,15 @@ def publish(
     registry_path = CATALOG_DIR / "official-registry.json"
     editorial_path = CATALOG_DIR / "editorial.json"
     order_path = CATALOG_DIR / "category-order.json"
+    # Optional: without it the store keeps name order, so a catalog that has
+    # never been measured still publishes.
+    scores_path = CATALOG_DIR / "usage-scores.json"
+    has_scores = scores_path.exists()
 
     # Never publish something the gate would reject.
-    pre = validate(registry_path, editorial_path, order_path)
+    pre = validate(
+        registry_path, editorial_path, order_path, scores_path if has_scores else None
+    )
     findings.errors.extend(pre.errors)
     findings.warnings.extend(pre.warnings)
     if pre.errors:
@@ -2059,6 +2075,11 @@ def publish(
 
     editorial_doc = build_editorial(authored_editorial, now, art, findings)
     order_doc = build_category_order(authored_order, now)
+    scores_doc = (
+        build_usage_scores(json.loads(scores_path.read_text(encoding="utf-8")), now)
+        if has_scores
+        else None
+    )
 
     # The output is held to the PUBLISHED contract, which is stricter than the
     # authored one. This is what catches a resolver that returned a branch name
@@ -2075,6 +2096,13 @@ def publish(
         "published category-order",
         findings,
     )
+    if scores_doc is not None:
+        check_schema(
+            scores_doc,
+            SCHEMA_DIR / "usage-scores.schema.json",
+            "published usage-scores",
+            findings,
+        )
     if findings.errors:
         return findings
 
@@ -2083,6 +2111,8 @@ def publish(
         "editorial.json": canonical_bytes(editorial_doc),
         "category-order.json": canonical_bytes(order_doc),
     }
+    if scores_doc is not None:
+        artifacts["usage-scores.json"] = canonical_bytes(scores_doc)
 
     if dry_run:
         findings.warn("dry run: refs not resolved, fields not baked, nothing signed")

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.crew.kiro.dev/usage-scores.schema.json",
+  "title": "Kiro Crew App Store — usage scores",
+  "description": "One aggregate usage score per official app, read by the Discover page's Recommended order.\n\nThe score is a rate, not a size: the share of people with the app turned on who open it, shrunk toward the catalog-wide rate for apps with little data, times one minus the uninstall share. It is built from Kiro Crew's app metrics report by `scripts/build_app_usage_scores.py` in the Kiro Crew repository, which writes this file; it is not hand-edited.\n\nWhat this document does NOT carry, so nobody looks for it here:\n\n- **Counts.** No number of people, installs or opens is published, only the score.\n- **Order.** The client decides placement: most of the first screen by score, the rest as random explore picks. A score orders, it does not pin a slot.\n\nA document of its own, with its own version gate, for the same reason `category-order.json` is: a client refuses a document whose `schemaVersion` it does not recognise, whole, and a new shape here must never cost an older client its rail order or featured layout.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "scores"],
+  "properties": {
+    "schemaVersion": {
+      "description": "Bumped for a breaking change to this document alone.",
+      "type": "integer",
+      "const": 1
+    },
+    "generatedAt": {
+      "description": "Stamped at publish time. Forbidden in authored input, like every other generated field.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "revision": {
+      "description": "Stamped at publish time; content-derived, so unchanged scores republish to the same revision.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "source": {
+      "description": "Where the numbers came from, for a reader of the file. Not read by clients.",
+      "type": "string",
+      "maxLength": 200
+    },
+    "window": {
+      "description": "The UTC days the scores were measured over, oldest first.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "days"],
+      "properties": {
+        "from": { "type": "string", "format": "date" },
+        "to": { "type": "string", "format": "date" },
+        "days": { "type": "integer", "minimum": 1, "maximum": 90 }
+      }
+    },
+    "scores": {
+      "description": "Score by app name. An app with no entry is unscored: the client lists it after the scored apps and lets it reach the first screen through the explore picks.",
+      "type": "object",
+      "maxProperties": 2000,
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 }
+    }
+  }
+}

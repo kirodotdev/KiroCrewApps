@@ -278,9 +278,40 @@ def check_cross_document(
         )
 
 
+def check_usage_scores(
+    scores_doc: dict[str, Any], registry: dict[str, Any], findings: Findings
+) -> None:
+    """A score for a name the registry does not list is dead weight, not harm.
+
+    The client only scores rows it lists, so such an entry is never read. It is a
+    warning rather than an error because the scores are measured, not authored:
+    an app removed from the catalog after the measurement window keeps its entry
+    until the next rebuild, and that must not block an unrelated publish.
+    """
+    listed = {
+        entry.get("name") for entry in registry.get("apps", []) if isinstance(entry, dict)
+    }
+    scores = scores_doc.get("scores")
+    if not isinstance(scores, dict):
+        return
+    if unknown := sorted(name for name in scores if name not in listed):
+        findings.warn(
+            f"usage-scores: {len(unknown)} score(s) for apps the registry does not "
+            f"list: {', '.join(unknown)}"
+        )
+
+
 def validate(
-    registry_path: Path, editorial_path: Path, category_order_path: Path
+    registry_path: Path,
+    editorial_path: Path,
+    category_order_path: Path,
+    usage_scores_path: Path | None = None,
 ) -> Findings:
+    """Validate the authored documents.
+
+    ``usage_scores_path`` is optional: the scores are published when the file
+    exists, and the store keeps name order when it does not.
+    """
     findings = Findings()
 
     registry = load_json(registry_path, findings)
@@ -311,6 +342,23 @@ def validate(
     ):
         check_cross_document(registry, editorial, category_order, findings)
 
+    if usage_scores_path is not None:
+        scores_doc = load_json(usage_scores_path, findings)
+        if scores_doc is not None:
+            before = len(findings.errors)
+            check_schema(
+                scores_doc,
+                SCHEMA_DIR / "usage-scores.schema.json",
+                "usage-scores",
+                findings,
+            )
+            if (
+                len(findings.errors) == before
+                and isinstance(scores_doc, dict)
+                and isinstance(registry, dict)
+            ):
+                check_usage_scores(scores_doc, registry, findings)
+
     return findings
 
 
@@ -321,7 +369,13 @@ def main(argv: list[str]) -> int:
         Path(argv[3]) if len(argv) > 3 else CATALOG_DIR / "category-order.json"
     )
 
-    findings = validate(registry_path, editorial_path, order_path)
+    scores_path = CATALOG_DIR / "usage-scores.json"
+    findings = validate(
+        registry_path,
+        editorial_path,
+        order_path,
+        scores_path if scores_path.exists() else None,
+    )
 
     for warning in findings.warnings:
         print(f"warning: {warning}")
