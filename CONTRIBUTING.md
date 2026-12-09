@@ -42,6 +42,9 @@ What a reviewer will check, so you can check it first:
   in the store is wrong, fix the app's manifest, not this file.
 - The app does what its manifest says. A listing is an endorsement to the extent
   that it makes the app installable in one click from inside Kiro Crew.
+- Set `minKiroCrewVersion` to the lowest stable Kiro Crew release whose App Kit
+  level covers every seam you use (see `app_sdk_level.py` in Kiro Crew), never
+  lower. The registry lists a version only once that stable release has shipped.
 
 ### First-party apps
 
@@ -98,7 +101,7 @@ Two consequences worth stating up front:
 pip install -r tools/requirements.txt pytest
 
 pytest tests/ -q          # contract tests first — they prove the gate still bites
-python tools/validate.py  # the same verdict CI will give
+python tools/validate.py --stable-kiro-crew  # the same verdict CI will give
 python tools/format.py    # normalize; CI runs --check
 ```
 

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Validate the authored catalog against the contract.
 
-This is the PR gate, and it is deliberately OFFLINE and hermetic: it clones
-nothing, resolves nothing, and reaches no network. Everything it checks is a
-property of the files in this repository, so a curator gets the same verdict
-locally that CI gives, in milliseconds.
+This is the PR gate. By default it is deliberately OFFLINE and hermetic: it
+clones nothing, resolves nothing, and reaches no network. Everything it checks
+is a property of the files in this repository, so a curator gets the same
+verdict locally, in milliseconds.
 
-The checks fall into two layers:
+The checks fall into two offline layers and one online one:
 
 *Schema* -- each document against its own JSON Schema. The authored registry is
 checked against ``authored-registry.schema.json`` (NOT the published one): a
@@ -26,6 +26,12 @@ order and the featured layout never reference each other, which is why they are
 separate documents -- and why this is the only place their two reference chains
 are checked together.
 
+*Stable Kiro Crew release* -- with ``--stable-kiro-crew``, which CI passes, each
+git and release entry's ``app.json`` is read at its ref and refused when its
+``minKiroCrewVersion`` is newer than the newest stable Kiro Crew release. Its
+inputs live in other repositories, which is why it is the one check that goes
+online.
+
 Exit code is 0 only when the catalog is publishable.
 """
 
@@ -33,11 +39,14 @@ from __future__ import annotations
 
 import json
 import math
+import os
+import re
 import sys
+import urllib.request
 from collections import Counter
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, Iterable, Sequence
 
 try:
     from jsonschema import Draft202012Validator, FormatChecker
@@ -322,6 +331,226 @@ def check_usage_scores(
         )
 
 
+# --------------------------------------------------------------------------
+# Stable Kiro Crew release: the one ONLINE check, run with --stable-kiro-crew
+# --------------------------------------------------------------------------
+#
+# A client offers an update from an entry's `version`, and the install then
+# refuses when the app's `minKiroCrewVersion` is newer than the client. A ref
+# whose app.json asks for a Kiro Crew newer than the newest STABLE release is
+# therefore an Update button that fails for everyone on a stable build. A
+# release candidate does not count: the commit a stable release pins is one a
+# stable host is proven to run, and a release candidate proves nothing for the
+# hosts that wait for the stable one. Both inputs live outside this repository:
+# the manifest in the app's repository, the releases in Kiro Crew's.
+
+KIRO_CREW_RELEASES_API = "https://api.github.com/repos/kirodotdev/KiroCrew/releases"
+STABLE_KIRO_CREW_FLAG = "--stable-kiro-crew"
+_RELEASES_PER_PAGE = 100
+# Kiro Crew has a few hundred releases. The cap bounds a server that keeps
+# returning full pages, so the walk cannot outlive the CI job.
+_RELEASES_MAX_PAGES = 50
+_RELEASES_TIMEOUT = 30
+
+# A stable Kiro Crew release tag: `v` and three numbers, nothing after. Matched
+# whole, so a release of another product in the same repository
+# (`ffmpeg-decoder-7.1.1-r1`) never names a Kiro Crew version, and neither does a
+# release candidate's tag on a release that was published without the
+# prerelease flag.
+_STABLE_TAG_RE = re.compile(r"v([0-9]+)\.([0-9]+)\.([0-9]+)")
+
+# Kiro Crew's own install check (`kiro_crew.apps.version.parse_version`) reads
+# the leading numeric release, after an optional `v`, and ignores the rest. This
+# is its pattern verbatim: the check that refuses an install decides what a
+# minimum means, not the published schema.
+_MIN_VERSION_RE = re.compile(r"^\s*v?(\d+(?:\.\d+)*)")
+
+Version = tuple[int, int, int]
+
+
+def min_kiro_crew_floor(value: Any) -> Version | None:
+    """The Kiro Crew release *value* asks for, or None when it asks for none.
+
+    Read the way Kiro Crew's install check reads it: a number is read as its
+    string, any other non-string is no minimum, and so is a string with no
+    leading number (`latest`). At most three parts, padded with zeros, so `0.16`
+    and `0.16.0-rc.1` both ask for 0.16.0.
+    """
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        value = str(value)
+    if not isinstance(value, str):
+        return None
+    match = _MIN_VERSION_RE.match(value)
+    if not match:
+        return None
+    parts = [int(part) for part in match.group(1).split(".")[:3]]
+    parts += [0] * (3 - len(parts))
+    return parts[0], parts[1], parts[2]
+
+
+def newest_stable_release(releases: Iterable[Any]) -> Version | None:
+    """The newest stable Kiro Crew release, or None if there is none.
+
+    Stable means a published GitHub release that is not a prerelease: a draft or
+    a release candidate does not count, so with v0.14.3 the newest stable
+    release, an app that needs 0.15.0 waits even while v0.15.0-rc.6 exists. A
+    flag that is absent rather than false does not count either.
+    """
+    versions = [
+        (int(match[1]), int(match[2]), int(match[3]))
+        for release in releases
+        if isinstance(release, dict)
+        and release.get("draft") is False
+        and release.get("prerelease") is False
+        and isinstance(release.get("tag_name"), str)
+        and (match := _STABLE_TAG_RE.fullmatch(release["tag_name"]))
+    ]
+    return max(versions, default=None)
+
+
+def _dotted(version: Version) -> str:
+    return ".".join(str(part) for part in version)
+
+
+def check_stable_kiro_crew(
+    minimums: dict[str, Any],
+    releases: Sequence[Any] | None,
+    findings: Findings,
+    unreadable: str = "",
+) -> Version | None:
+    """Refuse an app whose minKiroCrewVersion no stable Kiro Crew release meets.
+
+    ``minimums`` maps each installable app to the raw `minKiroCrewVersion` its
+    app.json states at its ref (None when absent). ``releases`` is Kiro Crew's
+    release list, or None when it could not be read, and ``unreadable`` then
+    says why.
+
+    Fails CLOSED: with no stable release to compare against, every app that
+    states a minimum is refused, because nothing shows a stable Kiro Crew can
+    install it. Returns the stable release it compared against.
+    """
+    stable = newest_stable_release(releases) if releases is not None else None
+    if stable is None:
+        findings.error(
+            "newest stable Kiro Crew release unknown: "
+            + (unreadable or "no stable Kiro Crew release was found")
+        )
+    for name, value in minimums.items():
+        floor = min_kiro_crew_floor(value)
+        if floor is None:
+            continue
+        if stable is None:
+            findings.error(
+                f"app {name!r}: waits for Kiro Crew {_dotted(floor)}, and the newest "
+                f"stable Kiro Crew release is unknown, so nothing shows a stable "
+                f"Kiro Crew can install it"
+            )
+        elif floor > stable:
+            findings.error(
+                f"app {name!r}: app.json at its ref sets minKiroCrewVersion "
+                f"{_dotted(floor)}, newer than the newest stable Kiro Crew release "
+                f"{_dotted(stable)}, so it waits for Kiro Crew {_dotted(floor)}. Pin "
+                f"a ref Kiro Crew {_dotted(stable)} can install, and move it forward "
+                f"once Kiro Crew {_dotted(floor)} ships as a stable release"
+            )
+    return stable
+
+
+def fetch_kiro_crew_releases(
+    token: str | None = None,
+    opener: Callable[..., Any] = urllib.request.urlopen,
+) -> list[dict[str, Any]]:
+    """Every release of kirodotdev/KiroCrew, read from the GitHub releases API.
+
+    Each release keeps only the fields the rule reads. Walks pages by number
+    rather than by the `Link` header, so the token is only ever sent to the one
+    URL named here. Raises on any failure; the caller turns that into a
+    fail-closed finding.
+    """
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "KiroCrewApps-validate",
+    }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    releases: list[dict[str, Any]] = []
+    for page in range(1, _RELEASES_MAX_PAGES + 1):
+        request = urllib.request.Request(
+            f"{KIRO_CREW_RELEASES_API}?per_page={_RELEASES_PER_PAGE}&page={page}",
+            headers=headers,
+        )
+        with opener(request, timeout=_RELEASES_TIMEOUT) as response:
+            batch = json.loads(response.read())
+        if not isinstance(batch, list):
+            raise ValueError(f"releases page {page} is not a JSON array")
+        releases.extend(
+            {key: release.get(key) for key in ("tag_name", "draft", "prerelease")}
+            for release in batch
+            if isinstance(release, dict)
+        )
+        if len(batch) < _RELEASES_PER_PAGE:
+            return releases
+    raise ValueError(f"more than {_RELEASES_MAX_PAGES} pages of releases")
+
+
+def read_min_kiro_crew_versions(
+    registry: dict[str, Any],
+    findings: Findings,
+    resolver: Callable[[str, str], Any] | None = None,
+    fetcher: Callable[..., dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Each installable app's raw minKiroCrewVersion, read at the ref it pins.
+
+    Read through publish's own resolver and fetcher, so the manifest checked is
+    the one publish bakes, fetched with the same git hardening. A built-in is
+    skipped: it installs from the client's own release, never from this catalog.
+    An app whose manifest cannot be read is refused, since nothing then shows a
+    stable Kiro Crew can install it.
+    """
+    import publish  # call-time: publish imports this module at load
+
+    resolve = resolver or publish.resolve_pin
+    fetch = fetcher or publish.fetch_manifest
+    minimums: dict[str, Any] = {}
+    for entry in registry.get("apps") or []:
+        source = entry["source"]
+        if source["type"] == "builtin":
+            continue
+        # A release entry's app.json is read at the release tag, as publish does.
+        ref = source["tag"] if source["type"] == "release" else source["ref"]
+        try:
+            resolved = resolve(source["url"], ref)
+            commit = getattr(resolved, "commit", resolved)
+            manifest = fetch(source["url"], commit, source.get("subdir"))
+        except publish.PublishError as exc:
+            findings.error(
+                f"app {entry['name']!r}: cannot read app.json at {ref!r} ({exc}), "
+                f"so nothing shows a stable Kiro Crew can install it"
+            )
+            continue
+        minimums[entry["name"]] = manifest.get("minKiroCrewVersion")
+    return minimums
+
+
+def check_stable_kiro_crew_online(
+    registry_path: Path, findings: Findings
+) -> Version | None:
+    """Read both inputs over the network and apply the stable-release rule."""
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    releases: list[dict[str, Any]] | None = None
+    unreadable = ""
+    try:
+        releases = fetch_kiro_crew_releases(os.environ.get("GITHUB_TOKEN"))
+    except Exception as exc:
+        # Every failure means the same thing: the stable release is unknown, and
+        # the rule then fails closed on it.
+        unreadable = f"cannot read the releases of kirodotdev/KiroCrew: {exc}"
+    minimums = read_min_kiro_crew_versions(registry, findings)
+    return check_stable_kiro_crew(minimums, releases, findings, unreadable)
+
+
 def validate(
     registry_path: Path,
     editorial_path: Path,
@@ -385,10 +614,12 @@ def validate(
 
 
 def main(argv: list[str]) -> int:
-    registry_path = Path(argv[1]) if len(argv) > 1 else CATALOG_DIR / "official-registry.json"
-    editorial_path = Path(argv[2]) if len(argv) > 2 else CATALOG_DIR / "editorial.json"
+    online = STABLE_KIRO_CREW_FLAG in argv[1:]
+    paths = [arg for arg in argv[1:] if arg != STABLE_KIRO_CREW_FLAG]
+    registry_path = Path(paths[0]) if len(paths) > 0 else CATALOG_DIR / "official-registry.json"
+    editorial_path = Path(paths[1]) if len(paths) > 1 else CATALOG_DIR / "editorial.json"
     order_path = (
-        Path(argv[3]) if len(argv) > 3 else CATALOG_DIR / "category-order.json"
+        Path(paths[2]) if len(paths) > 2 else CATALOG_DIR / "category-order.json"
     )
 
     scores_path = CATALOG_DIR / "usage-scores.json"
@@ -398,6 +629,12 @@ def main(argv: list[str]) -> int:
         order_path,
         scores_path,
     )
+    # Online only after the offline gate passed: the rule reads each entry's
+    # source fields, which only the schema check vouches for.
+    if online and findings.ok:
+        stable = check_stable_kiro_crew_online(registry_path, findings)
+        if stable is not None:
+            print(f"newest stable Kiro Crew release: {_dotted(stable)}")
 
     for warning in findings.warnings:
         print(f"warning: {warning}")
