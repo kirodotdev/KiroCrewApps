@@ -375,17 +375,24 @@ def min_kiro_crew_floor(value: Any) -> Version | None:
     string, any other non-string is no minimum, and so is a string with no
     leading number (`latest`). At most three parts, padded with zeros, so `0.16`
     and `0.16.0-rc.1` both ask for 0.16.0.
+
+    Total, because the value comes from a manifest we do not control: a number
+    too long for `int()` is no minimum here, as it is to the install check,
+    whose parse fails the same way.
     """
     if isinstance(value, bool):
         return None
-    if isinstance(value, (int, float)):
-        value = str(value)
-    if not isinstance(value, str):
+    try:
+        if isinstance(value, (int, float)):
+            value = str(value)
+        if not isinstance(value, str):
+            return None
+        match = _MIN_VERSION_RE.match(value)
+        if not match:
+            return None
+        parts = [int(part) for part in match.group(1).split(".")[:3]]
+    except ValueError:
         return None
-    match = _MIN_VERSION_RE.match(value)
-    if not match:
-        return None
-    parts = [int(part) for part in match.group(1).split(".")[:3]]
     parts += [0] * (3 - len(parts))
     return parts[0], parts[1], parts[2]
 
@@ -507,7 +514,10 @@ def read_min_kiro_crew_versions(
     the one publish bakes, fetched with the same git hardening. A built-in is
     skipped: it installs from the client's own release, never from this catalog.
     An app whose manifest cannot be read is refused, since nothing then shows a
-    stable Kiro Crew can install it.
+    stable Kiro Crew can install it. That includes a manifest that is not valid
+    UTF-8 or holds a number too long to parse: both surface as `ValueError`
+    rather than `PublishError`, and one hostile repository must not halt the
+    gate for every other app.
     """
     import publish  # call-time: publish imports this module at load
 
@@ -524,9 +534,10 @@ def read_min_kiro_crew_versions(
             resolved = resolve(source["url"], ref)
             commit = getattr(resolved, "commit", resolved)
             manifest = fetch(source["url"], commit, source.get("subdir"))
-        except publish.PublishError as exc:
+        except (publish.PublishError, ValueError) as exc:
             findings.error(
-                f"app {entry['name']!r}: cannot read app.json at {ref!r} ({exc}), "
+                f"app {entry['name']!r}: cannot read app.json at {ref!r} "
+                f"({str(exc)[:300]}), "
                 f"so nothing shows a stable Kiro Crew can install it"
             )
             continue

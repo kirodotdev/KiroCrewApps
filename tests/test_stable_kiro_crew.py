@@ -196,6 +196,61 @@ def test_a_value_kiro_crew_reads_as_no_minimum_passes(value):
     assert errors({"demo-app": value}) == []
 
 
+def test_a_minimum_too_long_to_parse_is_no_minimum():
+    """`int()` refuses a number past the interpreter's digit limit, and so does
+    the install check, which then treats the field as no minimum. The gate reads
+    it the same way and, above all, does not raise: a raise here would halt the
+    check for every app over one manifest. The limit is pinned so the case does
+    not depend on how the interpreter was started."""
+    old = sys.get_int_max_str_digits()
+    sys.set_int_max_str_digits(4300)
+    try:
+        value = "9" * 4301
+        assert min_kiro_crew_floor(value) is None
+        assert errors({"demo-app": value}) == []
+    finally:
+        sys.set_int_max_str_digits(old)
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte"),
+        ValueError("Exceeds the limit (4300 digits) for integer string conversion"),
+    ],
+)
+def test_a_manifest_that_cannot_be_decoded_fails_closed(failure):
+    """A manifest that is not UTF-8, or holds a number too long to parse, makes
+    the read raise `ValueError` rather than `PublishError`. Catches a reader that
+    lets it escape: one hostile repository would then halt the gate for every
+    other app. The app is refused by name, and the next entry is still read."""
+    registry = {
+        "apps": [
+            {
+                "name": "hostile-app",
+                "source": {"type": "git", "url": "https://example.com/h.git", "ref": "main"},
+            },
+            {
+                "name": "next-app",
+                "source": {"type": "git", "url": "https://example.com/n.git", "ref": "main"},
+            },
+        ]
+    }
+
+    def fetcher(url, commit, subdir=None):
+        if url.endswith("h.git"):
+            raise failure
+        return {"minKiroCrewVersion": "0.13.0"}
+
+    findings = Findings()
+    minimums = read_min_kiro_crew_versions(
+        registry, findings, lambda url, ref: "c" * 40, fetcher
+    )
+    assert minimums == {"next-app": "0.13.0"}
+    assert len(findings.errors) == 1, findings.errors
+    assert "'hostile-app'" in findings.errors[0]
+
+
 def test_reads_each_installable_entry_at_the_ref_it_pins():
     """The manifest checked is the one publish bakes: a branch resolves to a
     commit and is read there with its subdir, a release entry is read at its
