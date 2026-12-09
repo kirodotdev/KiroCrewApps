@@ -95,6 +95,12 @@
           "maxItems": 16
         },
         "version": { "type": "string", "maxLength": 64 },
+        "minKiroCrewVersion": {
+          "description": "GENERATED at publish from the app.json of the pinned version: the oldest KiroCrew that can install it. A client older than this does not offer the update, because its install would refuse it. Absent means the app states no minimum. Full semver, prereleases included, anchored at both ends; publish drops a value that does not match rather than cutting it, because a shortened version names a different release.",
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+        },
         "stargazersCount": {
           "description": "GENERATED at publish: the source repository's GitHub star count at the moment the document was built. Absent means UNKNOWN (non-GitHub host, missing repo, rate limit, or fetch failure), never zero -- publish records no field rather than a number it has no evidence for. Bounded to the JS safe-integer range so a consumer never renders a count JavaScript cannot represent exactly.",
           "type": "integer",

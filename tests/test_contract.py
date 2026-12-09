@@ -136,6 +136,7 @@ def test_uncategorized_app_warns_but_does_not_fail(tmp_path):
         ("tags", ["dev"]),         # generated
         ("searchAliases", ["d"]),  # generated
         ("version", "1.0.0"),      # generated
+        ("minKiroCrewVersion", "0.16.0"),  # generated
         ("category", "dev-tools"), # moved to editorial.json
         ("resources", {"cpu": 1}), # moved to app.json
         ("lifecycle", {"a": 1}),   # moved to app.json
@@ -1091,6 +1092,39 @@ def test_published_builtin_cannot_carry_a_fetch_target(extra):
     to publish to remember to strip. `manifestFrom` is in this list because
     leaking it is the specific regression the strip prevents."""
     assert published_errors_for(published_builtin(**extra)) != []
+
+
+# ---------------------------------------------------------------------------
+# A published entry's `minKiroCrewVersion`
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "version", ["0.16.0", "0.2.0-nightly.20260806t065257", "0.2.0-rc.1", "1.0.0+build.5"]
+)
+def test_published_entry_accepts_a_min_kiro_crew_version(version):
+    """Without the property, `additionalProperties: false` on the entry rejects
+    every document that carries it, so publish could not ship the field at all."""
+    assert published_errors_for({**published_builtin(), "minKiroCrewVersion": version}) == []
+
+
+@pytest.mark.parametrize(
+    "version",
+    [
+        "latest",
+        "0.16",
+        "v0.16.0",
+        "",
+        "0.16.0junk",
+        "0.16.0 see evil.example",  # under the cap: fails on the `$` anchor
+        "0.16.0-" + "a" * 26,  # 33 characters, a valid shape: fails on maxLength
+        16,
+    ],
+)
+def test_published_entry_rejects_a_malformed_min_kiro_crew_version(version):
+    """Each case fails on the one constraint it names: the trailing-payload cases
+    sit under 32 characters, and the over-long one matches the pattern."""
+    assert published_errors_for({**published_builtin(), "minKiroCrewVersion": version}) != []
 
 
 # ---------------------------------------------------------------------------

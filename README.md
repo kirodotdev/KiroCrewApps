@@ -19,7 +19,9 @@ committed to this repository, and the publish pipeline only ever reads
 The published catalog is the store's **inventory, not just its copy**: a
 KiroCrew client installs a `git`-source entry by fetching exactly the commit the
 published document pins (`source.ref`), and reads update availability from the
-entry's `version` field rather than any branch tip. Publishing a new entry here
+entry's `version` field rather than any branch tip. When the pinned `app.json`
+states `minKiroCrewVersion`, the entry carries it beside `version`, and a client
+older than that does not offer the update. Publishing a new entry here
 is what makes a third-party app installable — previously that required shipping
 a KiroCrew release with an updated bundled seed.
 

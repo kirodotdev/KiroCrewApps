@@ -27,6 +27,7 @@
         "on-call"
       ],
       "version": "1.2.0",
+      "minKiroCrewVersion": "0.15.0",
       "iconRef": "icons/oncall-radar.png",
       "heroRef": "heroes/oncall-radar-16x9.png"
     },
