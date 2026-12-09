@@ -88,6 +88,23 @@
       "note": "First-party app, formerly built into Kiro Crew; existing installs move to this repository automatically from Kiro Crew 0.14.0. ref must equal the commit pinned in that release's src/kiro_crew/apps/adoption-pins.json; merge together with the Kiro Crew pin PR that adds it."
     },
     {
+      "name": "agent-space-multica",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/aws-samples/sample-agent-space-multica",
+        "ref": "9f188c301501975c805a4004fae4ec6bee6e6965"
+      },
+      "author": {
+        "name": "Amazon Web Services",
+        "url": "https://github.com/aws-samples",
+        "kind": "org"
+      },
+      "categories": [
+        "agents-automation"
+      ],
+      "note": "AWS sample, MIT-0, pinned to the v0.6.0 commit; demo code, not for production. NOT read-only: creates, cancels and reruns tasks and posts comments as the user on their own Multica, also via its MCP tools. Python backend, 180 s cron, 2 skills; needs a trust grant. Token masked under secrets/."
+    },
+    {
       "name": "auto-improvement",
       "source": {
         "type": "git",
