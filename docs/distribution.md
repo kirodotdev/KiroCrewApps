@@ -238,6 +238,36 @@ Then a distribution with:
 Order matters: the `revisions/*` pattern must precede the default, or the
 immutable objects inherit pass-through and lose their whole benefit.
 
+Both behaviours also carry one response headers policy that sends
+`Access-Control-Allow-Origin: https://kiro.dev` for `GET` and `HEAD`, so the
+registry page at kiro.dev/registry can read the catalog from the browser. Name
+the origin; never `*`. The catalog is public anyway, but a named origin keeps
+the list of pages that read it short and visible. Kiro Crew itself fetches the
+catalog server-side and does not need the header.
+
+```bash
+aws cloudfront create-response-headers-policy --response-headers-policy-config '{
+  "Name": "apps-crew-cors-kiro-dev",
+  "CorsConfig": {
+    "AccessControlAllowOrigins": { "Quantity": 1, "Items": ["https://kiro.dev"] },
+    "AccessControlAllowMethods": { "Quantity": 2, "Items": ["GET", "HEAD"] },
+    "AccessControlAllowHeaders": { "Quantity": 1, "Items": ["*"] },
+    "AccessControlAllowCredentials": false,
+    "AccessControlMaxAgeSec": 600,
+    "OriginOverride": true
+  }
+}'
+```
+
+Attach the returned policy id as `ResponseHeadersPolicyId` on both cache
+behaviours (`aws cloudfront get-distribution-config`, edit, then
+`update-distribution` with the returned `ETag`). Check it took:
+
+```bash
+curl -sI -H "Origin: https://kiro.dev" \
+  https://apps.crew.kiro.dev/official-registry.json | grep -i access-control
+```
+
 Finally an `A`/`AAAA` alias record for `apps.crew.kiro.dev` in the `crew.kiro.dev`
 hosted zone pointing at the distribution.
 
