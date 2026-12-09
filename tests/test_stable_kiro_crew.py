@@ -15,6 +15,7 @@ from __future__ import annotations
 import io
 import json
 import sys
+import urllib.request
 from pathlib import Path
 
 import pytest
@@ -363,6 +364,28 @@ def test_reads_every_page_of_releases():
         for r in seen
     )
     assert seen[0].get_header("Authorization") == "Bearer t0ken"
+
+
+def test_the_token_is_never_copied_to_a_redirect():
+    """urllib's redirect handler copies a request's ordinary headers to the
+    redirect target, so a token set as one would follow a redirect to any host.
+    Sent as an unredirected header, it reaches only the releases API. Catches a
+    fetcher that puts the token in the ordinary headers; the redirect is built
+    by urllib's own handler, without the network."""
+    seen = []
+
+    def opener(request, timeout):
+        seen.append(request)
+        return io.BytesIO(b"[]")
+
+    assert fetch_kiro_crew_releases("t0ken", opener=opener) == []
+    (request,) = seen
+    assert request.unredirected_hdrs.get("Authorization") == "Bearer t0ken"
+    assert "Authorization" not in request.headers
+    redirected = urllib.request.HTTPRedirectHandler().redirect_request(
+        request, None, 302, "Found", {}, "https://elsewhere.example/releases"
+    )
+    assert not redirected.has_header("Authorization")
 
 
 def test_a_response_that_is_not_a_release_list_raises():

@@ -472,22 +472,23 @@ def fetch_kiro_crew_releases(
     """Every release of kirodotdev/KiroCrew, read from the GitHub releases API.
 
     Each release keeps only the fields the rule reads. Walks pages by number
-    rather than by the `Link` header, so the token is only ever sent to the one
-    URL named here. Raises on any failure; the caller turns that into a
-    fail-closed finding.
+    rather than by the `Link` header, and sends the token as an unredirected
+    header, which urllib's redirect handler does not copy to the next request,
+    so the token is only ever sent to the one URL named here. Raises on any
+    failure; the caller turns that into a fail-closed finding.
     """
     headers = {
         "Accept": "application/vnd.github+json",
         "User-Agent": "KiroCrewApps-validate",
     }
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
     releases: list[dict[str, Any]] = []
     for page in range(1, _RELEASES_MAX_PAGES + 1):
         request = urllib.request.Request(
             f"{KIRO_CREW_RELEASES_API}?per_page={_RELEASES_PER_PAGE}&page={page}",
             headers=headers,
         )
+        if token:
+            request.add_unredirected_header("Authorization", f"Bearer {token}")
         with opener(request, timeout=_RELEASES_TIMEOUT) as response:
             batch = json.loads(response.read())
         if not isinstance(batch, list):
