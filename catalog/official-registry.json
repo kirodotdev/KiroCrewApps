@@ -108,7 +108,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-aws-control",
-        "ref": "2d1938e4aff72adf89df54ee0b166e513e3cfbe7"
+        "ref": "ad399a6397ff39a7988967a414a71f173fc20eb6"
       },
       "categories": [
         "developer-tools"
@@ -229,7 +229,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-dev-fleet",
-        "ref": "cf857a417c598c8edd08d650a3008d8c367a323f"
+        "ref": "9eb46b5fa9ce4409a9de87027b02620588cecef3"
       },
       "categories": [
         "developer-tools"
@@ -330,7 +330,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-ops-mission-control",
-        "ref": "25fc635db029cfde73da364e747c6431296cd24e"
+        "ref": "92e26de80e09f5ce1cbb2051eab43bd5c919eb31"
       },
       "categories": [
         "oncall-ops"
