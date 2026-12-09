@@ -33,10 +33,12 @@ in the KiroCrew repository. This README covers the mechanics.
 | `catalog/official-registry.json` | **Authored** app catalog — the file curators edit |
 | `catalog/editorial.json` | **Authored** Discover layout — which apps are featured, and how |
 | `catalog/category-order.json` | **Authored** order of the category rail, and nothing else |
+| `catalog/usage-scores.json` | **Generated** per-app usage score for Discover's Recommended order, written by Kiro Crew's `scripts/build_app_usage_scores.py`; required to publish |
 | `schema/authored-registry.schema.json` | Contract for authored input (what a human may write) |
 | `schema/official-registry.schema.json` | Contract for the **published** document (the wire format) |
 | `schema/editorial.schema.json` | Contract for the editorial feed |
 | `schema/category-order.schema.json` | Contract for the rail order |
+| `schema/usage-scores.schema.json` | Contract for the usage scores |
 | `tools/validate.py` | The gate: schema + cross-document invariants, offline |
 | `tools/publish.py` | Resolve → bake → stamp → sign the published documents |
 | `tools/verify_dist.py` | Verifies published artifacts against `keys/*.pub` |
@@ -286,8 +288,8 @@ python tools/publish.py --out dist --dry-run
 KIROCREW_REGISTRY_KMS_KEY_ID=alias/kirocrew-apps-registry python tools/publish.py --out dist
 ```
 
-Output is `official-registry.json`, `editorial.json`, `category-order.json`, and
-a `.sig` sidecar for each.
+Output is `official-registry.json`, `editorial.json`, `category-order.json`,
+`usage-scores.json`, and a `.sig` sidecar for each.
 
 The private half never leaves KMS. Publishing asks for a signature over a digest
 it computed; it cannot read key material, so access to a runner buys signing for
@@ -335,6 +337,7 @@ bytes that disagree with the pin.
 https://apps.crew.kiro.dev/official-registry.json
 https://apps.crew.kiro.dev/editorial.json
 https://apps.crew.kiro.dev/category-order.json
+https://apps.crew.kiro.dev/usage-scores.json
 ```
 
 `docs/distribution.md` has the bucket, the OIDC role, the object layout, and the

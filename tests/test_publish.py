@@ -1483,6 +1483,9 @@ def test_publish_end_to_end_emits_verifiable_signed_artifacts(
     (catalog / "category-order.json").write_text(
         json.dumps({"schemaVersion": 1, "categories": ["dev"]}, indent=2) + "\n"
     )
+    (catalog / "usage-scores.json").write_text(
+        json.dumps({"schemaVersion": 1, "scores": {"demo-app": 0.1}}, indent=2) + "\n"
+    )
     monkeypatch.setattr(publish, "CATALOG_DIR", catalog)
 
     # The authored catalog points at a local repo, which BOTH registry schemas
@@ -1503,7 +1506,11 @@ def test_publish_end_to_end_emits_verifiable_signed_artifacts(
     # Copied verbatim, unlike the two above: neither carries a url pattern to
     # relax, and the publish step checks both the authored and the published
     # form against them.
-    for name in ("editorial.schema.json", "category-order.schema.json"):
+    for name in (
+        "editorial.schema.json",
+        "category-order.schema.json",
+        "usage-scores.schema.json",
+    ):
         (relaxed / name).write_text((publish.SCHEMA_DIR / name).read_text())
 
     import validate as validate_mod
@@ -1537,7 +1544,7 @@ def test_publish_end_to_end_emits_verifiable_signed_artifacts(
     )
 
     # Verify each signature over the exact bytes on disk.
-    for name in ("official-registry.json", "editorial.json"):
+    for name in ("official-registry.json", "editorial.json", "usage-scores.json"):
         payload = (out / name).read_bytes()
         sidecar = json.loads((out / f"{name}.sig").read_text())
         assert sidecar["payloadSha256"] == hashlib.sha256(payload).hexdigest()

@@ -32,6 +32,7 @@ Exit code is 0 only when the catalog is publishable.
 from __future__ import annotations
 
 import json
+import math
 import sys
 from collections import Counter
 from datetime import date
@@ -278,9 +279,62 @@ def check_cross_document(
         )
 
 
+def check_finite_scores(scores_doc: Any, findings: Findings) -> None:
+    """A NaN or infinite score is an error the schema cannot see.
+
+    Python's JSON reader accepts the bare `NaN` / `Infinity` tokens, and JSON
+    Schema's `minimum` / `maximum` do not reject NaN, so such a score would pass
+    the schema and then be published as non-standard JSON that strict clients
+    refuse to parse.
+    """
+    scores = scores_doc.get("scores") if isinstance(scores_doc, dict) else None
+    if not isinstance(scores, dict):
+        return
+    bad = sorted(
+        name
+        for name, value in scores.items()
+        if isinstance(value, float) and not math.isfinite(value)
+    )
+    if bad:
+        findings.error(f"usage-scores: non-finite score for {', '.join(bad)}")
+
+
+def check_usage_scores(
+    scores_doc: dict[str, Any], registry: dict[str, Any], findings: Findings
+) -> None:
+    """A score for a name the registry does not list is dead weight, not harm.
+
+    The client only scores rows it lists, so such an entry is never read. It is a
+    warning rather than an error because the scores are measured, not authored:
+    an app removed from the catalog after the measurement window keeps its entry
+    until the next rebuild, and that must not block an unrelated publish.
+    """
+    listed = {
+        entry.get("name") for entry in registry.get("apps", []) if isinstance(entry, dict)
+    }
+    scores = scores_doc.get("scores")
+    if not isinstance(scores, dict):
+        return
+    if unknown := sorted(name for name in scores if name not in listed):
+        findings.warn(
+            f"usage-scores: {len(unknown)} score(s) for apps the registry does not "
+            f"list: {', '.join(unknown)}"
+        )
+
+
 def validate(
-    registry_path: Path, editorial_path: Path, category_order_path: Path
+    registry_path: Path,
+    editorial_path: Path,
+    category_order_path: Path,
+    usage_scores_path: Path | None = None,
 ) -> Findings:
+    """Validate the authored documents.
+
+    ``usage_scores_path`` is optional here so a caller can check the three core
+    documents alone. The command line and the publish step always pass it: the
+    file is required, because publishing syncs without deleting, so a missing
+    file could never withdraw scores already served.
+    """
     findings = Findings()
 
     registry = load_json(registry_path, findings)
@@ -311,6 +365,22 @@ def validate(
     ):
         check_cross_document(registry, editorial, category_order, findings)
 
+    if usage_scores_path is not None:
+        scores_doc = load_json(usage_scores_path, findings)
+        if scores_doc is not None:
+            check_schema(
+                scores_doc,
+                SCHEMA_DIR / "usage-scores.schema.json",
+                "usage-scores",
+                findings,
+            )
+            check_finite_scores(scores_doc, findings)
+            # Cross-checks assume every document is the right shape, the registry
+            # included: an invalid registry (say `apps: null`) has already been
+            # reported, and walking it here would crash instead.
+            if findings.ok and isinstance(scores_doc, dict) and isinstance(registry, dict):
+                check_usage_scores(scores_doc, registry, findings)
+
     return findings
 
 
@@ -321,7 +391,13 @@ def main(argv: list[str]) -> int:
         Path(argv[3]) if len(argv) > 3 else CATALOG_DIR / "category-order.json"
     )
 
-    findings = validate(registry_path, editorial_path, order_path)
+    scores_path = CATALOG_DIR / "usage-scores.json"
+    findings = validate(
+        registry_path,
+        editorial_path,
+        order_path,
+        scores_path,
+    )
 
     for warning in findings.warnings:
         print(f"warning: {warning}")
