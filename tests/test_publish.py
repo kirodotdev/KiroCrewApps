@@ -1172,7 +1172,8 @@ BUILTIN = {
 
 @pytest.mark.parametrize("hostile", [5, [1], {"a": 1}, True])
 @pytest.mark.parametrize(
-    "field", ["displayName", "version", "description", "iconUrl", "heroImage"]
+    "field",
+    ["displayName", "version", "minKiroCrewVersion", "description", "iconUrl", "heroImage"],
 )
 def test_a_non_string_display_field_degrades_instead_of_halting(field, hostile):
     """The contract's central promise, and it is about the WHOLE run.
@@ -1244,6 +1245,87 @@ def test_a_hostile_manifest_still_produces_a_schema_valid_document():
 )
 def test_normalize_author_is_schema_total(value, expected):
     assert publish.normalize_author(value) == expected
+
+
+# --------------------------------------------------------------------------
+# minKiroCrewVersion: baked beside `version`, so a client too old to install
+# the pinned version does not offer it as an update
+# --------------------------------------------------------------------------
+
+
+def _baked_registry(manifest: dict) -> tuple[dict, Findings, Findings]:
+    findings = Findings()
+    doc = publish.build_registry(
+        {"schemaVersion": 1, "apps": [authored(url="https://example.com/a.git")]},
+        lambda url, ref: "a" * 40,
+        lambda url, c, subdir=None: manifest,
+        datetime(2026, 1, 1, tzinfo=timezone.utc),
+        findings,
+    )
+    schema_findings = Findings()
+    publish.check_schema(
+        doc,
+        publish.SCHEMA_DIR / "official-registry.schema.json",
+        "official-registry.json",
+        schema_findings,
+    )
+    return doc["apps"][0], findings, schema_findings
+
+
+@pytest.mark.parametrize(
+    "value,published",
+    [
+        ("0.16.0", "0.16.0"),
+        ("0.2.0-nightly.20260806t065257", "0.2.0-nightly.20260806t065257"),
+        ("1.0.0-rc.1+build.5", "1.0.0-rc.1+build.5"),
+        (" 0.15.0 ", "0.15.0"),  # stripped like every manifest string
+    ],
+)
+def test_a_declared_min_kiro_crew_version_is_published_beside_version(value, published):
+    entry, findings, schema_findings = _baked_registry(
+        {**MANIFEST, "minKiroCrewVersion": value}
+    )
+    assert entry["minKiroCrewVersion"] == published
+    assert entry["version"] == "1.2.3"
+    assert not any("minKiroCrewVersion" in w for w in findings.warnings)
+    assert schema_findings.errors == []
+
+
+@pytest.mark.parametrize("value", [None, "", "   "])
+def test_no_stated_min_kiro_crew_version_publishes_no_key(value):
+    manifest = dict(MANIFEST) if value is None else {**MANIFEST, "minKiroCrewVersion": value}
+    entry, findings, schema_findings = _baked_registry(manifest)
+    assert "minKiroCrewVersion" not in entry
+    assert not any("minKiroCrewVersion" in w for w in findings.warnings)
+    assert schema_findings.errors == []
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "latest",
+        "v0.16.0",
+        "0.16",
+        "0.16.0 see evil.example",
+        "0.16.0-" + "a" * 26,  # 33 characters: a valid shape over the cap
+        "0." * 32 + "0",  # 65 characters
+        5,
+        ["0.16.0"],
+        {"min": "0.16.0"},
+        True,
+    ],
+)
+def test_an_unpublishable_min_kiro_crew_version_is_dropped_with_a_warning(value):
+    """Dropped, never cut to fit: `0.16.0-<26 chars>` cut to 32 would name a
+    different prerelease. Without the length check the 33-character case reaches
+    the document and fails the schema; without the pattern check `latest` does."""
+    entry, findings, schema_findings = _baked_registry(
+        {**MANIFEST, "minKiroCrewVersion": value}
+    )
+    assert "minKiroCrewVersion" not in entry
+    assert any("minKiroCrewVersion" in w for w in findings.warnings)
+    assert findings.errors == []
+    assert schema_findings.errors == []
 
 
 # --------------------------------------------------------------------------

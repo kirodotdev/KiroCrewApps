@@ -71,6 +71,13 @@ RESERVED_AUTHORS = frozenset(
     {"kirocrew", "kiro crew", "kiro", "kirodotdev", "kiro.dev", "crew.kiro.dev"}
 )
 COMMIT_RE = re.compile(r"^[a-f0-9]{40}$|^[a-f0-9]{64}$")
+# The published schema's `minKiroCrewVersion`: full semver, prereleases included,
+# at most 32 characters. Matched with fullmatch, so a trailing newline is not
+# accepted the way `$` would accept it.
+MIN_KIRO_CREW_VERSION_RE = re.compile(
+    r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?"
+)
+MIN_KIRO_CREW_VERSION_MAX = 32
 HTTPS_RE = re.compile(r"^https://[^\s\x00]+$")
 
 GIT_TIMEOUT = 120
@@ -1496,6 +1503,28 @@ def bake_entry(
 
     if version := manifest_str(manifest, "version"):
         entry["version"] = version[:64]
+
+    # The oldest Kiro Crew that can install THIS version. A client older than it
+    # does not offer the update, which it can only tell when the entry carries
+    # the field. Dropped, never cut: a shortened version names another release.
+    if min_version := manifest_str(manifest, "minKiroCrewVersion"):
+        if (
+            len(min_version) <= MIN_KIRO_CREW_VERSION_MAX
+            and MIN_KIRO_CREW_VERSION_RE.fullmatch(min_version)
+        ):
+            entry["minKiroCrewVersion"] = min_version
+        else:
+            findings.warn(
+                f"{name}: manifest minKiroCrewVersion {min_version[:80]!r} is not a "
+                f"version of at most {MIN_KIRO_CREW_VERSION_MAX} characters; "
+                f"publishing without it"
+            )
+    elif not isinstance(manifest.get("minKiroCrewVersion", ""), str):
+        findings.warn(
+            f"{name}: manifest minKiroCrewVersion "
+            f"{repr(manifest['minKiroCrewVersion'])[:80]} is not a string; "
+            f"publishing without it"
+        )
 
     # Star counts are GENERATED, never authored, and only a source with a
     # repository has stars to count -- git and release entries both name one
