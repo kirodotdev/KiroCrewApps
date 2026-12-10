@@ -41,7 +41,7 @@ in the KiroCrew repository. This README covers the mechanics.
 | `schema/editorial.schema.json` | Contract for the editorial feed |
 | `schema/category-order.schema.json` | Contract for the rail order |
 | `schema/usage-scores.schema.json` | Contract for the usage scores |
-| `tools/validate.py` | The gate: schema + cross-document invariants, offline |
+| `tools/validate.py` | The gate: schema + cross-document invariants, offline; `--stable-kiro-crew` adds the one online check |
 | `tools/publish.py` | Resolve → bake → stamp → sign the published documents |
 | `tools/verify_dist.py` | Verifies published artifacts against `keys/*.pub` |
 | `tools/format.py` | Normalizes authored files so diffs stay semantic |
@@ -164,7 +164,7 @@ pip install -r tools/requirements.txt
 
 # edit catalog/official-registry.json and/or catalog/editorial.json
 python tools/format.py      # normalize
-python tools/validate.py    # same verdict CI will give
+python tools/validate.py --stable-kiro-crew   # same verdict CI will give
 ```
 
 Adding an app is two fields:
@@ -218,6 +218,15 @@ then render wrong in the store:
 - A reinstatement has a matching tombstone. A reinstatement is the only thing
   that clears a persisted tombstone, so one with a typo'd name would otherwise
   be a silent no-op.
+- With `--stable-kiro-crew`, which CI passes: no `git` or `release` entry pins a
+  ref whose `app.json` sets a `minKiroCrewVersion` newer than the newest stable
+  Kiro Crew release, meaning a published release of kirodotdev/KiroCrew that is
+  not a prerelease. A client offers an update from `version` alone, so such a
+  ref is an Update that every stable host is then refused at install. A release
+  candidate does not count, and the check fails closed when the release list or
+  a manifest cannot be read. It is the gate's only online check: it reads each
+  manifest through `tools/publish.py`'s own resolver and fetcher, and uses
+  `GITHUB_TOKEN`, when set, against the API rate limit.
 
 ## Removing an app
 

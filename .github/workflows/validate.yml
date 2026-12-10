@@ -30,8 +30,13 @@ jobs:
       - name: Contract tests (prove the gate still bites)
         run: pytest tests/ -q
 
+      # --stable-kiro-crew adds the gate's one online check: each entry's
+      # app.json at its ref may ask for no Kiro Crew newer than the newest
+      # stable release. The token only lifts the anonymous API rate limit.
       - name: Validate authored catalog
-        run: python tools/validate.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python tools/validate.py --stable-kiro-crew
 
       # Formatting is not cosmetic for a hand-edited data file: a normalized
       # form keeps review diffs to the semantic change instead of a reflow.
