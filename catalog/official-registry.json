@@ -242,6 +242,24 @@
       "note": "First-party app, formerly built into Kiro Crew; existing installs move to this repository automatically from Kiro Crew 0.14.0. ref must equal the commit pinned in that release's src/kiro_crew/apps/adoption-pins.json; merge together with the Kiro Crew pin PR that adds it."
     },
     {
+      "name": "epic-board",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/twotaco/epic-board",
+        "ref": "0a1b05186a8cf1b319122c19955b158704e3665d"
+      },
+      "categories": [
+        "developer-tools",
+        "agents-automation"
+      ],
+      "author": {
+        "name": "Robert Willson",
+        "url": "https://github.com/twotaco",
+        "kind": "person"
+      },
+      "note": "Individual author; public repo, Apache-2.0, pinned to the v0.2.1 commit. NOT read-only: Python backend (loopback, signed) runs git fetch and worktree add/remove in the user's repos, hooks off; Start briefs a kirocrew-conductor chat to push a branch and open one PR. Needs a trust grant. No cron."
+    },
+    {
       "name": "file-explorer",
       "source": {
         "type": "git",
