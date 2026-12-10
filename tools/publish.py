@@ -515,7 +515,9 @@ def fetch_github_stars(url: str) -> int | None:
     failure here may raise: a star count is not worth failing a release over.
 
     ``GITHUB_TOKEN``, when present, is sent as a bearer token so CI runs get
-    the authenticated rate limit instead of the anonymous one.
+    the authenticated rate limit instead of the anonymous one. It goes as an
+    unredirected header, which urllib's redirect handler does not copy to the
+    next request, so the token is only ever sent to the one URL named here.
     """
     match = GITHUB_REPO_RE.match(url)
     if not match:
@@ -527,12 +529,11 @@ def fetch_github_stars(url: str) -> int | None:
         # api.github.com rejects requests without a User-Agent outright.
         "User-Agent": "kirocrew-apps-publish",
     }
-    if token := os.environ.get("GITHUB_TOKEN"):
-        headers["Authorization"] = f"Bearer {token}"
-
     request = urllib.request.Request(
         f"https://api.github.com/repos/{owner}/{repo}", headers=headers
     )
+    if token := os.environ.get("GITHUB_TOKEN"):
+        request.add_unredirected_header("Authorization", f"Bearer {token}")
     try:
         with urllib.request.urlopen(request, timeout=STARS_TIMEOUT) as response:
             payload = json.loads(response.read().decode("utf-8"))

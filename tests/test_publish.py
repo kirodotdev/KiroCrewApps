@@ -3255,6 +3255,31 @@ class TestFetchGithubStars:
         monkeypatch.setattr(publish.urllib.request, "urlopen", fake_urlopen)
         assert publish.fetch_github_stars("https://github.com/o/r") is None
 
+    def test_the_token_is_never_copied_to_a_redirect(self, monkeypatch):
+        """urllib's redirect handler copies a request's ordinary headers to the
+        redirect target, so a token set as one would follow a redirect to any
+        host. Sent as an unredirected header, it reaches only api.github.com.
+        Catches a fetcher that puts the token in the ordinary headers; the
+        redirect is built by urllib's own handler, without the network."""
+        import io
+
+        seen = []
+
+        def fake_urlopen(request, timeout=None):
+            seen.append(request)
+            return io.BytesIO(json.dumps({"stargazers_count": 3}).encode("utf-8"))
+
+        monkeypatch.setenv("GITHUB_TOKEN", "t0ken")
+        monkeypatch.setattr(publish.urllib.request, "urlopen", fake_urlopen)
+        assert publish.fetch_github_stars("https://github.com/o/r") == 3
+        (request,) = seen
+        assert request.unredirected_hdrs.get("Authorization") == "Bearer t0ken"
+        assert "Authorization" not in request.headers
+        redirected = publish.urllib.request.HTTPRedirectHandler().redirect_request(
+            request, None, 302, "Found", {}, "https://elsewhere.example/o/r"
+        )
+        assert not redirected.has_header("Authorization")
+
 
 class TestBudgetedStarsFetcher:
     """A run-wide budget bounds TOTAL star-fetch time across all entries.
