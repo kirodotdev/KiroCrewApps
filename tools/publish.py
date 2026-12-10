@@ -459,18 +459,31 @@ def fetched_repo(url: str, commit: str) -> Path:
 
 
 def fetch_manifest(url: str, commit: str, subdir: str | None = None) -> dict[str, Any]:
-    """Read ``app.json`` from a repository at an exact commit."""
+    """Read ``app.json`` from a repository at an exact commit.
+
+    A manifest that cannot be read, decoded or parsed is a ``PublishError``
+    naming this repository, the exception ``publish()`` reports as an error.
+    Any other exception would escape ``publish()`` as a traceback naming no app.
+    """
     repo = fetched_repo(url, commit)
     rel = Path(subdir) / "app.json" if subdir else Path("app.json")
     try:
         raw = run_git(["show", f"{commit}:{rel.as_posix()}"], cwd=repo)
     except PublishError as exc:
         raise PublishError(f"{url}: cannot read {rel.as_posix()} at {commit}: {exc}")
+    except UnicodeDecodeError as exc:
+        # `run_git` reads in text mode, so a manifest that is not UTF-8 fails in
+        # the decode, as a `ValueError` that `publish()` does not catch.
+        raise PublishError(f"{url}: {rel.as_posix()} cannot be decoded: {exc}")
 
     try:
         manifest = json.loads(raw)
     except json.JSONDecodeError as exc:
         raise PublishError(f"{url}: {rel.as_posix()} is not valid JSON: {exc}")
+    except (ValueError, RecursionError) as exc:
+        # Well-formed JSON the parser still refuses: a number too long for
+        # `int()` raises a bare `ValueError`, and deep nesting a `RecursionError`.
+        raise PublishError(f"{url}: {rel.as_posix()} cannot be parsed: {exc}")
     if not isinstance(manifest, dict):
         raise PublishError(f"{url}: {rel.as_posix()} is not a JSON object")
     return manifest

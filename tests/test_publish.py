@@ -321,6 +321,51 @@ def test_missing_manifest_fails(tmp_path, allow_local_urls):
         publish.fetch_manifest(str(repo), commit, "nope")
 
 
+@pytest.mark.parametrize(
+    "raw",
+    [
+        # Saved as UTF-16: the text-mode read fails in the decode.
+        json.dumps(MANIFEST).encode("utf-16"),
+        # Well-formed JSON holding a number too long for `int()`.
+        b'{"name": "hostile-app", "version": ' + b"9" * 4301 + b"}",
+        # Well-formed JSON nested deeper than the parser recurses.
+        b"[" * 100_000 + b"]" * 100_000,
+    ],
+    ids=["not-utf-8", "number-too-long", "nested-too-deep"],
+)
+def test_a_manifest_that_cannot_be_decoded_is_a_publish_error(
+    tmp_path, allow_local_urls, raw
+):
+    """A manifest that is not UTF-8, holds a number too long to parse, or nests
+    too deep for the parser makes the read raise `ValueError` or
+    `RecursionError`, which `publish()` does not catch: the run would end in a
+    traceback that names no app. Catches a `fetch_manifest` that lets one
+    escape. The read is a `PublishError` naming that entry's repository and no
+    other, the exception `publish()` reports as an error. The digit limit is
+    pinned so the case does not depend on how the interpreter was started."""
+    good = tmp_path / "good-app"
+    make_repo(good, MANIFEST)
+    hostile = tmp_path / "hostile-app"
+    # `extra` is written after `app.json`, so this commits the raw bytes as it.
+    make_repo(hostile, MANIFEST, extra={"app.json": raw})
+    authored_doc = {
+        "schemaVersion": 1,
+        "apps": [authored(url=str(good)), authored("hostile-app", url=str(hostile))],
+    }
+    old = sys.get_int_max_str_digits()
+    sys.set_int_max_str_digits(4300)
+    try:
+        with pytest.raises(publish.PublishError, match="app.json") as caught:
+            publish.build_registry(
+                authored_doc, publish.resolve_commit, publish.fetch_manifest,
+                publish.datetime.now(publish.timezone.utc), Findings(),
+            )
+    finally:
+        sys.set_int_max_str_digits(old)
+    assert str(hostile) in str(caught.value)
+    assert str(good) not in str(caught.value)
+
+
 def test_moved_ref_is_caught(tmp_path, allow_local_urls, monkeypatch):
     """resolve-then-clone is two round trips; a ref that moves between them must
     not publish bytes that disagree with the commit id."""
