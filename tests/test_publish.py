@@ -842,9 +842,21 @@ def test_encrypt_only_key_is_refused(tmp_path, monkeypatch):
         publish.kms_signer("alias/whatever", kms)
 
 
-def test_publish_fails_closed_without_a_key(tmp_path):
+def test_publish_fails_closed_without_a_key(tmp_path, monkeypatch):
     """An unsigned catalog is not a lesser product: a client cannot tell it from
     an attacker's copy. So nothing may be written at all."""
+    # Use a valid empty catalog so the test reaches the signing check offline.
+    (tmp_path / "official-registry.json").write_text(
+        json.dumps({"schemaVersion": 1, "apps": []}), encoding="utf-8"
+    )
+    (tmp_path / "editorial.json").write_text(
+        json.dumps({"schemaVersion": 1}), encoding="utf-8"
+    )
+    (tmp_path / "category-order.json").write_text(
+        json.dumps({"schemaVersion": 1, "categories": ["other"]}), encoding="utf-8"
+    )
+    monkeypatch.setattr(publish, "CATALOG_DIR", tmp_path)
+
     out = tmp_path / "dist"
     findings = publish.publish(out, dry_run=False, key_id=None)
     assert any("Refusing to emit an unsigned catalog" in e for e in findings.errors)
