@@ -790,7 +790,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/prateek98121/kirocrew-app-secret-santa",
-        "ref": "v0.1.0"
+        "ref": "v0.1.1"
       },
       "author": {
         "name": "prateek98121",
