@@ -512,6 +512,23 @@
       "note": "First-party app, formerly built into Kiro Crew; existing installs move to this repository automatically from Kiro Crew 0.14.0. ref must equal the commit pinned in that release's src/kiro_crew/apps/adoption-pins.json; merge together with the Kiro Crew pin PR that adds it."
     },
     {
+      "name": "redmine-board",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/okajun35/kirocrew-for-redmine",
+        "ref": "3f92736b977dffd144c5eb90b54d9c000f449853"
+      },
+      "author": {
+        "name": "okajun35",
+        "url": "https://github.com/okajun35",
+        "kind": "person"
+      },
+      "categories": [
+        "developer-tools"
+      ],
+      "note": "Individual author; public repo, MIT, pinned to the v0.1.2 commit. NOT read-only: in-gateway Python routes and a 15-min sync call the user's Redmine with their own API key (stored 0600, kept on uninstall). Bundled agent and MCP read issues; every Redmine write needs the owner. Needs a trust grant."
+    },
+    {
       "name": "workflows",
       "source": {
         "type": "builtin",
