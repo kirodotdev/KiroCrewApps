@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.crew.kiro.dev/appstore/authored-registry-v1.schema.json",
   "title": "KiroCrew official app registry (AUTHORED input)",
-  "description": "What a CURATOR writes in this repository. Deliberately NOT the wire format: the publish pipeline turns this into official-registry.schema.json by resolving each source ref to an immutable commit, baking the generated fields from each app's own app.json, and stamping generatedAt + revision. Two differences from the published schema, both intentional: (1) `ref` may be a branch or tag here, because pinning is the pipeline's job, not a human's; (2) every generated field is FORBIDDEN here, so 'generated, never authored' is machine-checked rather than a convention someone remembers. A curator answers only WHAT the app is and WHERE its bytes come from.",
+  "description": "What a CURATOR writes in this repository. Deliberately NOT the wire format: the publish pipeline turns this into official-registry.schema.json by resolving each source ref to an immutable commit, baking the generated fields from each app's own app.json, and stamping generatedAt + revision. Two differences from the published schema, both intentional: (1) `ref` may be a branch or tag here, because pinning is the pipeline's job, not a human's; (2) every generated field is FORBIDDEN here, so 'generated, never authored' is machine-checked rather than a convention someone remembers. Curators record each app's identity, source, category membership, and any author override.",
 
   "type": "object",
   "additionalProperties": false,
@@ -38,7 +38,7 @@
     },
 
     "authoredEntry": {
-      "description": "Identity, source, and attribution. Every OTHER field the store displays is generated at publish from the app's app.json, so it cannot drift from the app and cannot be inflated by whoever edits this file. `author` is the deliberate exception: it is an assertion about provenance rather than a description of the app, and this document is signed by us, so it must be ours to state. Presentation (categories, membership, layout) is not here at all -- it lives in editorial.json.",
+      "description": "Identity, source, attribution, and category membership. Store display fields are generated at publish from the app's app.json. `author` is the deliberate exception: it is an assertion about provenance rather than a description of the app, and this document is signed by us, so it must be ours to state. Category IDs and rail order live in category-order.json. The layout of featured apps lives in editorial.json.",
       "type": "object",
       "additionalProperties": false,
       "required": ["name", "source"],
@@ -50,7 +50,7 @@
           "$ref": "#/$defs/author"
         },
         "categories": {
-          "description": "Membership, stated on the app rather than collected into a list somewhere else -- so an app and its placement are one edit, and a reference to an app that does not exist is unrepresentable. Curator-assigned and deliberately NOT read from the app's manifest, or an author could self-promote into a curated category by editing their own app.json. Tags cannot promote either: they filter, they never define the rail. ORDER IS MEANINGFUL: the first entry is the primary category and decides which rail the app is partitioned into, so the rails stay a partition; a second only widens search and filtering. Capped at two so nothing appears everywhere. Permitted ids are the categories declared in editorial.json, checked cross-document at validation -- adding a category stays one edit in one file.",
+          "description": "Membership, stated on the app rather than collected into a list somewhere else -- so an app and its placement are one edit, and a reference to an app that does not exist is unrepresentable. Curator-assigned and deliberately NOT read from the app's manifest, or an author could self-promote into a curated category by editing their own app.json. Tags cannot promote either: they filter, they never define the rail. ORDER IS MEANINGFUL: the first entry is the primary category and decides which rail the app is partitioned into, so the rails stay a partition; a second only widens search and filtering. Capped at two so nothing appears everywhere. Permitted IDs are declared in category-order.json and checked across documents at validation.",
           "type": "array",
           "items": { "$ref": "#/$defs/categoryId" },
           "minItems": 1,
@@ -66,7 +66,7 @@
     },
 
     "categoryId": {
-      "description": "A category id. The pattern is checked here; that the id actually EXISTS is checked cross-document against editorial.json, because a schema cannot reference another document's contents -- and duplicating the list into an enum here would create a second source of truth that silently drifts.",
+      "description": "A category ID. The schema checks the pattern. The validator checks that the ID exists in category-order.json, which keeps the list of allowed IDs in one place.",
       "type": "string",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
       "maxLength": 40
