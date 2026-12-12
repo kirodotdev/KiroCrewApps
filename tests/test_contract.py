@@ -1018,6 +1018,49 @@ def test_rejects_an_escaping_manifest_from_subdir(tmp_path, subdir):
     assert errors_for(tmp_path, base_registry(entry), base_editorial(), _order_with_developer_tools()) != []
 
 
+SUBDIR_HIDDEN_BEHIND_A_NEWLINE = [
+    "ok\n../etc",
+    "ok\n/etc/passwd",
+    "ok\n..\\windows",
+    "src/apps\n",
+    "ok\r\n../x",
+]
+
+
+def _subdir_errors(tmp_path, where: str, subdir: str) -> list[str]:
+    if where == "published":
+        return published_errors_for(
+            {
+                "name": "demo-app",
+                "source": {"type": "git", "url": "https://x/a.git", "ref": "a" * 40, "subdir": subdir},
+            }
+        )
+    if where == "sourceGit":
+        entry = app()
+        entry["source"]["subdir"] = subdir
+    else:
+        entry = builtin(
+            manifest_from={
+                "url": "https://github.com/kirodotdev/KiroCrew.git",
+                "ref": "main",
+                "subdir": subdir,
+            }
+        )
+    return errors_for(tmp_path, base_registry(entry), base_editorial(), _order_with_developer_tools())
+
+
+@pytest.mark.parametrize("where", ["sourceGit", "manifestFrom", "published"])
+@pytest.mark.parametrize("subdir", SUBDIR_HIDDEN_BEHIND_A_NEWLINE)
+def test_subdir_guard_is_not_hidden_behind_a_newline(tmp_path, where, subdir):
+    """Issue #16. Under Python `re`, which `validate.py` runs through jsonschema,
+    `.` stops at a newline and `$` matches before a trailing one. So a `(?!.*\\.\\.)`
+    lookahead saw only the first line, and `ok\\n../etc` passed the traversal
+    guard. The control case proves each shape is otherwise valid, so the
+    rejection is the guard's and not some unrelated error."""
+    assert _subdir_errors(tmp_path, where, "src/apps") == []
+    assert _subdir_errors(tmp_path, where, subdir) != []
+
+
 # --------------------------------------------------------------------------
 # The PUBLISHED schema, checked directly.
 #

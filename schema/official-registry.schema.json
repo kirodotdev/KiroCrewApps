@@ -229,9 +229,9 @@
           "pattern": "^[^\\u0000\\s]+$"
         },
         "subdir": {
-          "description": "Contained relative path: no absolute, no '..', no backslash, no NUL, and not empty (omit the field instead of passing \"\"). The '..' rule is a substring test, so it also rejects otherwise-legitimate names containing a double dot such as 'a..b'. That is deliberate -- this value becomes a filesystem path, and a conservative test is worth more than the rare directory name it costs.",
+          "description": "Contained relative path: no absolute, no '..', no backslash, no NUL, no CR or LF, and not empty (omit the field instead of passing \"\"). The '..' rule is a substring test, so it also rejects otherwise-legitimate names containing a double dot such as 'a..b'. That is deliberate -- this value becomes a filesystem path, and a conservative test is worth more than the rare directory name it costs. The CR/LF rule comes first and uses [\\s\\S] rather than '.', so it holds in every regex engine: under Python `re` (which validate.py runs) '.' stops at a newline and '$' matches before a trailing one, so without it 'ok\\n../etc' hid its '..' from the lookahead and passed.",
           "type": "string",
-          "pattern": "^(?!/)(?!.*\\.\\.)(?!.*\\\\)[^\\u0000]+$",
+          "pattern": "^(?![\\s\\S]*[\\r\\n])(?!/)(?!.*\\.\\.)(?!.*\\\\)[^\\u0000]+$",
           "minLength": 1,
           "maxLength": 256
         }
