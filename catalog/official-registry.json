@@ -310,6 +310,23 @@
       "note": "First-party app, formerly built into Kiro Crew; existing installs move to this repository automatically from Kiro Crew 0.13.0. ref must equal the commit pinned in that release's src/kiro_crew/apps/adoption-pins.json; merge together with the Kiro Crew pin PR that adds it."
     },
     {
+      "name": "kipo",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/masterphelps/kipo",
+        "ref": "c5faa8f24b37bf85c78e48e7c85d67a6df74ad2c"
+      },
+      "categories": [
+        "developer-tools"
+      ],
+      "author": {
+        "name": "Nick Phelps",
+        "url": "https://github.com/masterphelps",
+        "kind": "person"
+      },
+      "note": "Individual author; public repo, Apache-2.0, pinned to a main commit; needs a trust grant, a sessionApproval consent and a signed-in gh. NOT read-only: its Python backend (standard sandbox; none on native Windows) creates, edits and closes issues, adds labels and worktrees; agents push and merge PRs."
+    },
+    {
       "name": "md-notebook",
       "source": {
         "type": "git",
