@@ -801,6 +801,18 @@
         "other"
       ],
       "note": "Individual author; public repo, Apache-2.0, pinned to the v0.1.0 tag. Gift exchange with per-person secret words. In-gateway Python routes behind the owner gate, stores one JSON file in the app's data folder, so it needs a trust grant. No network, cron or MCP."
+    },
+    {
+      "name": "voice-mode",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/Bunny-Developer-Org/kirocrew-voice-mode-app.git",
+        "ref": "v0.3.0"
+      },
+      "categories": [
+        "productivity"
+      ],
+      "note": "Individual author; public repo, MIT, pinned to v0.3.0 (2b7530e). Voice relay for the current session via Gemini Live, Grok Voice or OpenAI Realtime, user brings own API keys. Python backend, network, sessionApproval, /api/chat; macOS and Linux."
     }
   ],
   "removed": [],
