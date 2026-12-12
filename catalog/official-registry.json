@@ -478,6 +478,23 @@
       }
     },
     {
+      "name": "service-map",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/dongsinhho/service-map",
+        "ref": "6171ab1a5405d237590b71f0e82542907980b030"
+      },
+      "author": {
+        "name": "dongsinhho",
+        "url": "https://github.com/dongsinhho",
+        "kind": "person"
+      },
+      "categories": [
+        "developer-tools"
+      ],
+      "note": "Individual author; public repo, MIT, pinned to the v0.3.1 commit. UI only: no backend, agents, skills, cron, hooks, MCP, permissions or install scripts. Draws a JSON file the user opens, keeps the last one in browser storage, and can open an unsent chat draft asking an agent to write that file."
+    },
+    {
       "name": "spec-builder",
       "source": {
         "type": "git",
