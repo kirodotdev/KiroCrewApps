@@ -637,7 +637,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/shblue21/kiro-calendar.git",
-        "ref": "v0.1.1"
+        "ref": "v0.1.2"
       },
       "author": {
         "name": "Jihun Kim",
