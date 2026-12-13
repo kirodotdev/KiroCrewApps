@@ -855,6 +855,9 @@ def test_publish_fails_closed_without_a_key(tmp_path, monkeypatch):
     (tmp_path / "category-order.json").write_text(
         json.dumps({"schemaVersion": 1, "categories": ["other"]}), encoding="utf-8"
     )
+    (tmp_path / "usage-scores.json").write_text(
+        json.dumps({"schemaVersion": 1, "scores": {}}), encoding="utf-8"
+    )
     monkeypatch.setattr(publish, "CATALOG_DIR", tmp_path)
 
     out = tmp_path / "dist"
