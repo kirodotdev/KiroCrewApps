@@ -15,7 +15,7 @@ differently:
 
 | Shape | What it touches | What reviewers look for |
 |---|---|---|
-| **Listing an app** (third- or first-party) | `catalog/official-registry.json`, `catalog/editorial.json` | Is the app real, installable, and in the right category |
+| **Listing an app** (third- or first-party) | `catalog/official-registry.json` | Is the app real, installable, and in the right category |
 | **Editorial curation** | `catalog/editorial.json` | Does the Discover layout still partition cleanly |
 | **Contract or tooling** | `schema/`, `tools/`, `tests/` | Does the gate still reject what it should |
 
@@ -28,9 +28,9 @@ installable as published. An entry is two fields:
 { "name": "my-app", "source": { "type": "git", "url": "https://github.com/org/my-app.git", "ref": "main" } }
 ```
 
-Then set `"categories"` on that same entry, naming exactly one category id that
-`catalog/editorial.json` declares. See the README for why membership lives on the
-app rather than in a separate list.
+Then set `"categories"` on that same entry, naming exactly one category ID from
+[`catalog/category-order.json`](catalog/category-order.json). See the README for
+why membership lives on the app rather than in a separate list.
 
 What a reviewer will check, so you can check it first:
 
@@ -42,6 +42,9 @@ What a reviewer will check, so you can check it first:
   in the store is wrong, fix the app's manifest, not this file.
 - The app does what its manifest says. A listing is an endorsement to the extent
   that it makes the app installable in one click from inside Kiro Crew.
+- Set `minKiroCrewVersion` to the lowest stable Kiro Crew release whose App Kit
+  level covers every seam you use (see `app_sdk_level.py` in Kiro Crew), never
+  lower. The registry lists a version only once that stable release has shipped.
 
 ### First-party apps
 
@@ -98,7 +101,7 @@ Two consequences worth stating up front:
 pip install -r tools/requirements.txt pytest
 
 pytest tests/ -q          # contract tests first — they prove the gate still bites
-python tools/validate.py  # the same verdict CI will give
+python tools/validate.py --stable-kiro-crew  # the same verdict CI will give
 python tools/format.py    # normalize; CI runs --check
 ```
 

@@ -321,6 +321,51 @@ def test_missing_manifest_fails(tmp_path, allow_local_urls):
         publish.fetch_manifest(str(repo), commit, "nope")
 
 
+@pytest.mark.parametrize(
+    "raw",
+    [
+        # Saved as UTF-16: the text-mode read fails in the decode.
+        json.dumps(MANIFEST).encode("utf-16"),
+        # Well-formed JSON holding a number too long for `int()`.
+        b'{"name": "hostile-app", "version": ' + b"9" * 4301 + b"}",
+        # Well-formed JSON nested deeper than the parser recurses.
+        b"[" * 100_000 + b"]" * 100_000,
+    ],
+    ids=["not-utf-8", "number-too-long", "nested-too-deep"],
+)
+def test_a_manifest_that_cannot_be_decoded_is_a_publish_error(
+    tmp_path, allow_local_urls, raw
+):
+    """A manifest that is not UTF-8, holds a number too long to parse, or nests
+    too deep for the parser makes the read raise `ValueError` or
+    `RecursionError`, which `publish()` does not catch: the run would end in a
+    traceback that names no app. Catches a `fetch_manifest` that lets one
+    escape. The read is a `PublishError` naming that entry's repository and no
+    other, the exception `publish()` reports as an error. The digit limit is
+    pinned so the case does not depend on how the interpreter was started."""
+    good = tmp_path / "good-app"
+    make_repo(good, MANIFEST)
+    hostile = tmp_path / "hostile-app"
+    # `extra` is written after `app.json`, so this commits the raw bytes as it.
+    make_repo(hostile, MANIFEST, extra={"app.json": raw})
+    authored_doc = {
+        "schemaVersion": 1,
+        "apps": [authored(url=str(good)), authored("hostile-app", url=str(hostile))],
+    }
+    old = sys.get_int_max_str_digits()
+    sys.set_int_max_str_digits(4300)
+    try:
+        with pytest.raises(publish.PublishError, match="app.json") as caught:
+            publish.build_registry(
+                authored_doc, publish.resolve_commit, publish.fetch_manifest,
+                publish.datetime.now(publish.timezone.utc), Findings(),
+            )
+    finally:
+        sys.set_int_max_str_digits(old)
+    assert str(hostile) in str(caught.value)
+    assert str(good) not in str(caught.value)
+
+
 def test_moved_ref_is_caught(tmp_path, allow_local_urls, monkeypatch):
     """resolve-then-clone is two round trips; a ref that moves between them must
     not publish bytes that disagree with the commit id."""
@@ -1184,7 +1229,8 @@ BUILTIN = {
 
 @pytest.mark.parametrize("hostile", [5, [1], {"a": 1}, True])
 @pytest.mark.parametrize(
-    "field", ["displayName", "version", "description", "iconUrl", "heroImage"]
+    "field",
+    ["displayName", "version", "minKiroCrewVersion", "description", "iconUrl", "heroImage"],
 )
 def test_a_non_string_display_field_degrades_instead_of_halting(field, hostile):
     """The contract's central promise, and it is about the WHOLE run.
@@ -1256,6 +1302,87 @@ def test_a_hostile_manifest_still_produces_a_schema_valid_document():
 )
 def test_normalize_author_is_schema_total(value, expected):
     assert publish.normalize_author(value) == expected
+
+
+# --------------------------------------------------------------------------
+# minKiroCrewVersion: baked beside `version`, so a client too old to install
+# the pinned version does not offer it as an update
+# --------------------------------------------------------------------------
+
+
+def _baked_registry(manifest: dict) -> tuple[dict, Findings, Findings]:
+    findings = Findings()
+    doc = publish.build_registry(
+        {"schemaVersion": 1, "apps": [authored(url="https://example.com/a.git")]},
+        lambda url, ref: "a" * 40,
+        lambda url, c, subdir=None: manifest,
+        datetime(2026, 1, 1, tzinfo=timezone.utc),
+        findings,
+    )
+    schema_findings = Findings()
+    publish.check_schema(
+        doc,
+        publish.SCHEMA_DIR / "official-registry.schema.json",
+        "official-registry.json",
+        schema_findings,
+    )
+    return doc["apps"][0], findings, schema_findings
+
+
+@pytest.mark.parametrize(
+    "value,published",
+    [
+        ("0.16.0", "0.16.0"),
+        ("0.2.0-nightly.20260806t065257", "0.2.0-nightly.20260806t065257"),
+        ("1.0.0-rc.1+build.5", "1.0.0-rc.1+build.5"),
+        (" 0.15.0 ", "0.15.0"),  # stripped like every manifest string
+    ],
+)
+def test_a_declared_min_kiro_crew_version_is_published_beside_version(value, published):
+    entry, findings, schema_findings = _baked_registry(
+        {**MANIFEST, "minKiroCrewVersion": value}
+    )
+    assert entry["minKiroCrewVersion"] == published
+    assert entry["version"] == "1.2.3"
+    assert not any("minKiroCrewVersion" in w for w in findings.warnings)
+    assert schema_findings.errors == []
+
+
+@pytest.mark.parametrize("value", [None, "", "   "])
+def test_no_stated_min_kiro_crew_version_publishes_no_key(value):
+    manifest = dict(MANIFEST) if value is None else {**MANIFEST, "minKiroCrewVersion": value}
+    entry, findings, schema_findings = _baked_registry(manifest)
+    assert "minKiroCrewVersion" not in entry
+    assert not any("minKiroCrewVersion" in w for w in findings.warnings)
+    assert schema_findings.errors == []
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "latest",
+        "v0.16.0",
+        "0.16",
+        "0.16.0 see evil.example",
+        "0.16.0-" + "a" * 26,  # 33 characters: a valid shape over the cap
+        "0." * 32 + "0",  # 65 characters
+        5,
+        ["0.16.0"],
+        {"min": "0.16.0"},
+        True,
+    ],
+)
+def test_an_unpublishable_min_kiro_crew_version_is_dropped_with_a_warning(value):
+    """Dropped, never cut to fit: `0.16.0-<26 chars>` cut to 32 would name a
+    different prerelease. Without the length check the 33-character case reaches
+    the document and fails the schema; without the pattern check `latest` does."""
+    entry, findings, schema_findings = _baked_registry(
+        {**MANIFEST, "minKiroCrewVersion": value}
+    )
+    assert "minKiroCrewVersion" not in entry
+    assert any("minKiroCrewVersion" in w for w in findings.warnings)
+    assert findings.errors == []
+    assert schema_findings.errors == []
 
 
 # --------------------------------------------------------------------------
@@ -1495,6 +1622,9 @@ def test_publish_end_to_end_emits_verifiable_signed_artifacts(
     (catalog / "category-order.json").write_text(
         json.dumps({"schemaVersion": 1, "categories": ["dev"]}, indent=2) + "\n"
     )
+    (catalog / "usage-scores.json").write_text(
+        json.dumps({"schemaVersion": 1, "scores": {"demo-app": 0.1}}, indent=2) + "\n"
+    )
     monkeypatch.setattr(publish, "CATALOG_DIR", catalog)
 
     # The authored catalog points at a local repo, which BOTH registry schemas
@@ -1515,7 +1645,11 @@ def test_publish_end_to_end_emits_verifiable_signed_artifacts(
     # Copied verbatim, unlike the two above: neither carries a url pattern to
     # relax, and the publish step checks both the authored and the published
     # form against them.
-    for name in ("editorial.schema.json", "category-order.schema.json"):
+    for name in (
+        "editorial.schema.json",
+        "category-order.schema.json",
+        "usage-scores.schema.json",
+    ):
         (relaxed / name).write_text((publish.SCHEMA_DIR / name).read_text())
 
     import validate as validate_mod
@@ -1549,7 +1683,7 @@ def test_publish_end_to_end_emits_verifiable_signed_artifacts(
     )
 
     # Verify each signature over the exact bytes on disk.
-    for name in ("official-registry.json", "editorial.json"):
+    for name in ("official-registry.json", "editorial.json", "usage-scores.json"):
         payload = (out / name).read_bytes()
         sidecar = json.loads((out / f"{name}.sig").read_text())
         assert sidecar["payloadSha256"] == hashlib.sha256(payload).hexdigest()
@@ -3132,6 +3266,31 @@ class TestFetchGithubStars:
 
         monkeypatch.setattr(publish.urllib.request, "urlopen", fake_urlopen)
         assert publish.fetch_github_stars("https://github.com/o/r") is None
+
+    def test_the_token_is_never_copied_to_a_redirect(self, monkeypatch):
+        """urllib's redirect handler copies a request's ordinary headers to the
+        redirect target, so a token set as one would follow a redirect to any
+        host. Sent as an unredirected header, it reaches only api.github.com.
+        Catches a fetcher that puts the token in the ordinary headers; the
+        redirect is built by urllib's own handler, without the network."""
+        import io
+
+        seen = []
+
+        def fake_urlopen(request, timeout=None):
+            seen.append(request)
+            return io.BytesIO(json.dumps({"stargazers_count": 3}).encode("utf-8"))
+
+        monkeypatch.setenv("GITHUB_TOKEN", "t0ken")
+        monkeypatch.setattr(publish.urllib.request, "urlopen", fake_urlopen)
+        assert publish.fetch_github_stars("https://github.com/o/r") == 3
+        (request,) = seen
+        assert request.unredirected_hdrs.get("Authorization") == "Bearer t0ken"
+        assert "Authorization" not in request.headers
+        redirected = publish.urllib.request.HTTPRedirectHandler().redirect_request(
+            request, None, 302, "Found", {}, "https://elsewhere.example/o/r"
+        )
+        assert not redirected.has_header("Authorization")
 
 
 class TestBudgetedStarsFetcher:
