@@ -881,6 +881,23 @@
         "productivity"
       ],
       "note": "Individual author; public repo, Apache-2.0, pinned to tag v1.52.0. Python backend (port 9187), 5-minute pipeline cron, MCP server with 15 tools (13 read-only), 2 agents, 4 skills; needs a trust grant. Read-only on connected apps; credentials in the OS secret store. Tested on macOS only."
+    },
+    {
+      "name": "keenable",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/keenableai/keenable-kiro-crew-app",
+        "ref": "fcff7156df6112591e1beceaa8eb3d3d9f65b496"
+      },
+      "author": {
+        "name": "Keenable",
+        "url": "https://github.com/keenableai",
+        "kind": "org"
+      },
+      "categories": [
+        "research-writing"
+      ],
+      "note": "Keenable (keenableai), the vendor; public repo, MIT; pinned to the reviewed main commit (no tags). Declarations only: one skill and one remote MCP server the vendor runs at api.keenable.ai, whose tools can change with no re-pin. No backend, hooks, cron or UI; needs a trust grant."
     }
   ],
   "removed": [],
