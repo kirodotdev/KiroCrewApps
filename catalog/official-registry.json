@@ -230,7 +230,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-design-critique",
-        "ref": "092451a698caad5708379bca5437c58d5cf6f1d9"
+        "ref": "0f54434d28a2fb8515d9b39878eef29bbd07646b"
       },
       "categories": [
         "productivity"
@@ -297,7 +297,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-issue-radar",
-        "ref": "8e57db85e15e2d53fcd58808aeeac8f54734c6f3"
+        "ref": "fb3dbc6534efc6e5dc9295a3b2d5eb39d24e8ea7"
       },
       "categories": [
         "developer-tools"
@@ -381,7 +381,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-ops-mission-control",
-        "ref": "92e26de80e09f5ce1cbb2051eab43bd5c919eb31"
+        "ref": "53f3c161225c88412d224ec29800036ce6acee24"
       },
       "categories": [
         "oncall-ops"
@@ -499,7 +499,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-spec-builder",
-        "ref": "efd6cdae32c0dfdc5d68f1adbdf7f438db186f58"
+        "ref": "d23249373e9fedc8f4d5c3d828edb376a52f396a"
       },
       "categories": [
         "developer-tools"
