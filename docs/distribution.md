@@ -8,6 +8,7 @@ How the signed catalog gets from this repository to a URL clients can fetch.
 https://apps.crew.kiro.dev/official-registry.json
 https://apps.crew.kiro.dev/editorial.json
 https://apps.crew.kiro.dev/category-order.json
+https://apps.crew.kiro.dev/usage-scores.json
 ```
 
 Current state: **not yet reachable.** The pipeline produces signed artifacts and
@@ -74,6 +75,8 @@ A dedicated hostname means no prefix; keys sit at the root.
 /editorial.json.sig
 /category-order.json                    <- rail sequence, its own version gate
 /category-order.json.sig
+/usage-scores.json                      <- per-app usage score, its own version gate
+/usage-scores.json.sig
 /keys/*.pub                             <- verification keys
 /revisions/<revision>/…                 <- immutable copies, cached hard
 /assets/icons/<sha256>.<ext>            <- hosted third-party app icons
@@ -234,6 +237,36 @@ Then a distribution with:
 
 Order matters: the `revisions/*` pattern must precede the default, or the
 immutable objects inherit pass-through and lose their whole benefit.
+
+Both behaviours also carry one response headers policy that sends
+`Access-Control-Allow-Origin: https://kiro.dev` for `GET` and `HEAD`, so the
+registry page at kiro.dev/registry can read the catalog from the browser. Name
+the origin; never `*`. The catalog is public anyway, but a named origin keeps
+the list of pages that read it short and visible. Kiro Crew itself fetches the
+catalog server-side and does not need the header.
+
+```bash
+aws cloudfront create-response-headers-policy --response-headers-policy-config '{
+  "Name": "apps-crew-cors-kiro-dev",
+  "CorsConfig": {
+    "AccessControlAllowOrigins": { "Quantity": 1, "Items": ["https://kiro.dev"] },
+    "AccessControlAllowMethods": { "Quantity": 2, "Items": ["GET", "HEAD"] },
+    "AccessControlAllowHeaders": { "Quantity": 1, "Items": ["*"] },
+    "AccessControlAllowCredentials": false,
+    "AccessControlMaxAgeSec": 600,
+    "OriginOverride": true
+  }
+}'
+```
+
+Attach the returned policy id as `ResponseHeadersPolicyId` on both cache
+behaviours (`aws cloudfront get-distribution-config`, edit, then
+`update-distribution` with the returned `ETag`). Check it took:
+
+```bash
+curl -sI -H "Origin: https://kiro.dev" \
+  https://apps.crew.kiro.dev/official-registry.json | grep -i access-control
+```
 
 Finally an `A`/`AAAA` alias record for `apps.crew.kiro.dev` in the `crew.kiro.dev`
 hosted zone pointing at the distribution.

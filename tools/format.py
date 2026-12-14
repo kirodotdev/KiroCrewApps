@@ -35,6 +35,10 @@ def is_normalized(path: Path) -> bool:
     return raw == json.dumps(json.loads(raw), indent=2) + "\n"
 
 
+def display_path(path: Path) -> Path:
+    return path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+
+
 def main(argv: list[str]) -> int:
     args = argv[1:]
     check_only = "--check" in args
@@ -45,16 +49,16 @@ def main(argv: list[str]) -> int:
     if check_only:
         drifted = [p for p in paths if not is_normalized(p)]
         for path in drifted:
-            print(f"not normalized: {path.relative_to(ROOT)}")
+            print(f"not normalized: {display_path(path)}")
         if drifted:
-            print("run: python tools/format.py")
+            print("rerun without --check to format the files")
             return 1
         print(f"all {len(paths)} file(s) normalized")
         return 0
 
     changed = [p for p in paths if normalize(p)]
     for path in changed:
-        print(f"formatted {path.relative_to(ROOT)}")
+        print(f"formatted {display_path(path)}")
     if not changed:
         print("already normalized")
     return 0

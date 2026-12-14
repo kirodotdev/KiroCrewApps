@@ -71,6 +71,13 @@ RESERVED_AUTHORS = frozenset(
     {"kirocrew", "kiro crew", "kiro", "kirodotdev", "kiro.dev", "crew.kiro.dev"}
 )
 COMMIT_RE = re.compile(r"^[a-f0-9]{40}$|^[a-f0-9]{64}$")
+# The published schema's `minKiroCrewVersion`: full semver, prereleases included,
+# at most 32 characters. Matched with fullmatch, so a trailing newline is not
+# accepted the way `$` would accept it.
+MIN_KIRO_CREW_VERSION_RE = re.compile(
+    r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?"
+)
+MIN_KIRO_CREW_VERSION_MAX = 32
 HTTPS_RE = re.compile(r"^https://[^\s\x00]+$")
 
 GIT_TIMEOUT = 120
@@ -452,21 +459,51 @@ def fetched_repo(url: str, commit: str) -> Path:
 
 
 def fetch_manifest(url: str, commit: str, subdir: str | None = None) -> dict[str, Any]:
-    """Read ``app.json`` from a repository at an exact commit."""
+    """Read ``app.json`` from a repository at an exact commit.
+
+    A manifest that cannot be read, decoded or parsed is a ``PublishError``
+    naming this repository, the exception ``publish()`` reports as an error.
+    Any other exception would escape ``publish()`` as a traceback naming no app.
+    """
     repo = fetched_repo(url, commit)
     rel = Path(subdir) / "app.json" if subdir else Path("app.json")
     try:
         raw = run_git(["show", f"{commit}:{rel.as_posix()}"], cwd=repo)
     except PublishError as exc:
         raise PublishError(f"{url}: cannot read {rel.as_posix()} at {commit}: {exc}")
+    except UnicodeDecodeError as exc:
+        # `run_git` reads in text mode, so a manifest that is not UTF-8 fails in
+        # the decode, as a `ValueError` that `publish()` does not catch.
+        raise PublishError(f"{url}: {rel.as_posix()} cannot be decoded: {exc}")
 
     try:
         manifest = json.loads(raw)
     except json.JSONDecodeError as exc:
         raise PublishError(f"{url}: {rel.as_posix()} is not valid JSON: {exc}")
+    except (ValueError, RecursionError) as exc:
+        # Well-formed JSON the parser still refuses: a number too long for
+        # `int()` raises a bare `ValueError`, and deep nesting a `RecursionError`.
+        raise PublishError(f"{url}: {rel.as_posix()} cannot be parsed: {exc}")
     if not isinstance(manifest, dict):
         raise PublishError(f"{url}: {rel.as_posix()} is not a JSON object")
     return manifest
+
+
+def fetch_commit_date(url: str, commit: str) -> datetime | None:
+    """The committer date of *commit*, or ``None`` when it cannot be read.
+
+    Read from the checkout ``fetch_manifest`` already made for this pin, so it
+    costs no extra fetch. A date is a display fact, not worth failing a release
+    over, so no failure here raises.
+    """
+    try:
+        raw = run_git(["show", "-s", "--format=%ct", commit], cwd=fetched_repo(url, commit))
+    except PublishError:
+        return None
+    try:
+        return datetime.fromtimestamp(int(raw.strip()), timezone.utc)
+    except (ValueError, OverflowError, OSError):
+        return None
 
 
 def fetch_github_stars(url: str) -> int | None:
@@ -478,7 +515,9 @@ def fetch_github_stars(url: str) -> int | None:
     failure here may raise: a star count is not worth failing a release over.
 
     ``GITHUB_TOKEN``, when present, is sent as a bearer token so CI runs get
-    the authenticated rate limit instead of the anonymous one.
+    the authenticated rate limit instead of the anonymous one. It goes as an
+    unredirected header, which urllib's redirect handler does not copy to the
+    next request, so the token is only ever sent to the one URL named here.
     """
     match = GITHUB_REPO_RE.match(url)
     if not match:
@@ -490,12 +529,11 @@ def fetch_github_stars(url: str) -> int | None:
         # api.github.com rejects requests without a User-Agent outright.
         "User-Agent": "kirocrew-apps-publish",
     }
-    if token := os.environ.get("GITHUB_TOKEN"):
-        headers["Authorization"] = f"Bearer {token}"
-
     request = urllib.request.Request(
         f"https://api.github.com/repos/{owner}/{repo}", headers=headers
     )
+    if token := os.environ.get("GITHUB_TOKEN"):
+        request.add_unredirected_header("Authorization", f"Bearer {token}")
     try:
         with urllib.request.urlopen(request, timeout=STARS_TIMEOUT) as response:
             payload = json.loads(response.read().decode("utf-8"))
@@ -1480,6 +1518,28 @@ def bake_entry(
     if version := manifest_str(manifest, "version"):
         entry["version"] = version[:64]
 
+    # The oldest Kiro Crew that can install THIS version. A client older than it
+    # does not offer the update, which it can only tell when the entry carries
+    # the field. Dropped, never cut: a shortened version names another release.
+    if min_version := manifest_str(manifest, "minKiroCrewVersion"):
+        if (
+            len(min_version) <= MIN_KIRO_CREW_VERSION_MAX
+            and MIN_KIRO_CREW_VERSION_RE.fullmatch(min_version)
+        ):
+            entry["minKiroCrewVersion"] = min_version
+        else:
+            findings.warn(
+                f"{name}: manifest minKiroCrewVersion {min_version[:80]!r} is not a "
+                f"version of at most {MIN_KIRO_CREW_VERSION_MAX} characters; "
+                f"publishing without it"
+            )
+    elif not isinstance(manifest.get("minKiroCrewVersion", ""), str):
+        findings.warn(
+            f"{name}: manifest minKiroCrewVersion "
+            f"{repr(manifest['minKiroCrewVersion'])[:80]} is not a string; "
+            f"publishing without it"
+        )
+
     # Star counts are GENERATED, never authored, and only a source with a
     # repository has stars to count -- git and release entries both name one
     # (a release entry's `url` IS its GitHub repo); a builtin ships in the
@@ -1669,6 +1729,7 @@ def build_registry(
     shots: ScreenshotAssets | None = None,
     stars_fetcher: Callable[[str], int | None] | None = None,
     asset_digester: Callable[[str], str] | None = None,
+    commit_dater: Callable[[str, str], datetime | None] | None = None,
 ) -> dict[str, Any]:
     apps: list[dict[str, Any]] = []
     for authored_entry in authored.get("apps") or []:
@@ -1706,18 +1767,35 @@ def build_registry(
                 )
             asset_url = release_asset_url(source["url"], release_tag, source["asset"])
             asset_sha256 = (asset_digester or fetch_asset_sha256)(asset_url)
-        apps.append(
-            bake_entry(
-                authored_entry, manifest, pin.commit, findings,
-                assets, heroes, hero_details, shots, stars_fetcher,
-                # The RESOLVED tag is the release identity: it is the exact
-                # name the asset URL was derived from, so the published
-                # sourceTag can never disagree with the bytes the URL serves.
-                tag=release_tag if is_release else pin.tag,
-                asset_url=asset_url,
-                asset_sha256=asset_sha256,
-            )
+        entry = bake_entry(
+            authored_entry, manifest, pin.commit, findings,
+            assets, heroes, hero_details, shots, stars_fetcher,
+            # The RESOLVED tag is the release identity: it is the exact
+            # name the asset URL was derived from, so the published
+            # sourceTag can never disagree with the bytes the URL serves.
+            tag=release_tag if is_release else pin.tag,
+            asset_url=asset_url,
+            asset_sha256=asset_sha256,
         )
+        # GENERATED like the star count, and for git entries only: the date of
+        # the commit the entry pins. A committer date is whatever the author's
+        # clock said, so one later than this run is not published -- it would
+        # sort the app above every honest date on every publish.
+        if commit_dater is not None and source.get("type") == "git":
+            committed = commit_dater(origin["url"], pin.commit)
+            if committed is None:
+                findings.warn(
+                    f"{entry['name']}: cannot read the date of {pin.commit}; "
+                    f"publishing without updatedAt"
+                )
+            elif committed > now:
+                findings.warn(
+                    f"{entry['name']}: {pin.commit} is dated {committed:%Y-%m-%dT%H:%M:%SZ}, "
+                    f"later than this run; publishing without updatedAt"
+                )
+            else:
+                entry["updatedAt"] = committed.strftime("%Y-%m-%dT%H:%M:%SZ")
+        apps.append(entry)
 
     stamped = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     content = {
@@ -1864,6 +1942,16 @@ def build_category_order(authored: dict[str, Any], now: datetime) -> dict[str, A
     }
 
 
+def build_usage_scores(authored: dict[str, Any], now: datetime) -> dict[str, Any]:
+    """Stamp the usage scores for publication.
+
+    Same stamping as `build_category_order`: the scores are written by Kiro
+    Crew's `scripts/build_app_usage_scores.py`, not compiled here, so there is
+    nothing to resolve, bake or fetch.
+    """
+    return build_category_order(authored, now)
+
+
 KMS_SIGNING_ALGORITHM = "RSASSA_PKCS1_V1_5_SHA_256"
 KMS_KEY_SPEC = "RSA_3072"
 
@@ -1963,9 +2051,13 @@ def publish(
     registry_path = CATALOG_DIR / "official-registry.json"
     editorial_path = CATALOG_DIR / "editorial.json"
     order_path = CATALOG_DIR / "category-order.json"
+    # Required, not optional: the upload syncs without deleting, so leaving the
+    # file out would keep serving the previous scores rather than withdraw
+    # them. The gate reports a missing file as an error.
+    scores_path = CATALOG_DIR / "usage-scores.json"
 
     # Never publish something the gate would reject.
-    pre = validate(registry_path, editorial_path, order_path)
+    pre = validate(registry_path, editorial_path, order_path, scores_path)
     findings.errors.extend(pre.errors)
     findings.warnings.extend(pre.warnings)
     if pre.errors:
@@ -1979,6 +2071,7 @@ def publish(
     resolver: Callable[[str, str], "str | ResolvedPin"]
     fetcher: Callable[..., dict[str, Any]]
     stars_fetcher: Callable[[str], int | None] | None
+    commit_dater: Callable[[str, str], datetime | None] | None
     assets: IconAssets | None
     heroes: HeroAssets | None
     hero_details: HeroDetailAssets | None
@@ -1993,6 +2086,7 @@ def publish(
         asset_digester = lambda url: "0" * 64  # noqa: E731
         fetcher = lambda url, commit, subdir=None: {}  # noqa: E731
         stars_fetcher = None
+        commit_dater = None
         assets = None
         heroes = None
         hero_details = None
@@ -2002,6 +2096,7 @@ def publish(
         resolver, fetcher = resolve_pin, fetch_manifest
         asset_digester = fetch_asset_sha256
         stars_fetcher = budgeted_stars_fetcher()
+        commit_dater = fetch_commit_date
         assets = IconAssets(fetch_blob, blob_size)
         heroes = HeroAssets(fetch_blob, blob_size)
         hero_details = HeroDetailAssets(fetch_blob, blob_size)
@@ -2013,6 +2108,7 @@ def publish(
             authored_registry, resolver, fetcher, now, findings,
             assets, heroes, hero_details, shots, stars_fetcher,
             asset_digester=asset_digester,
+            commit_dater=commit_dater,
         )
     except PublishError as exc:
         findings.error(str(exc))
@@ -2020,6 +2116,9 @@ def publish(
 
     editorial_doc = build_editorial(authored_editorial, now, art, findings)
     order_doc = build_category_order(authored_order, now)
+    scores_doc = build_usage_scores(
+        json.loads(scores_path.read_text(encoding="utf-8")), now
+    )
 
     # The output is held to the PUBLISHED contract, which is stricter than the
     # authored one. This is what catches a resolver that returned a branch name
@@ -2036,6 +2135,12 @@ def publish(
         "published category-order",
         findings,
     )
+    check_schema(
+        scores_doc,
+        SCHEMA_DIR / "usage-scores.schema.json",
+        "published usage-scores",
+        findings,
+    )
     if findings.errors:
         return findings
 
@@ -2044,6 +2149,7 @@ def publish(
         "editorial.json": canonical_bytes(editorial_doc),
         "category-order.json": canonical_bytes(order_doc),
     }
+    artifacts["usage-scores.json"] = canonical_bytes(scores_doc)
 
     if dry_run:
         findings.warn("dry run: refs not resolved, fields not baked, nothing signed")
