@@ -705,7 +705,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/pinhogo/kirocrew-github-projects",
-        "ref": "c634485808faccf110fee1e86a4ae5b38d81bcb4"
+        "ref": "556f9bfc2aec8edb7c51d2ab1fead37af781e6ec"
       },
       "author": {
         "name": "pinhogo",
@@ -715,7 +715,7 @@
       "categories": [
         "developer-tools"
       ],
-      "note": "Individual author; public repo, MIT, pinned to the v1.0.1 commit. NOT read-only: its Python backend runs `gh api graphql` with the user's own GitHub CLI login to create, move and delete Projects v2 items; needs a trust grant. UI text is Portuguese only. No cron, hooks, MCP or install scripts."
+      "note": "Individual author; public repo, MIT, pinned to the v1.1.1 commit. NOT read-only: Python backend runs `gh api graphql` with the user's GitHub CLI login to manage Projects v2 items and issues; needs a trust grant. Localized in EN/ES/PT-BR. No cron, hooks, MCP or install scripts."
     },
     {
       "name": "mood-music",
