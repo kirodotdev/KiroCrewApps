@@ -136,6 +136,7 @@ def test_uncategorized_app_warns_but_does_not_fail(tmp_path):
         ("tags", ["dev"]),         # generated
         ("searchAliases", ["d"]),  # generated
         ("version", "1.0.0"),      # generated
+        ("minKiroCrewVersion", "0.16.0"),  # generated
         ("category", "dev-tools"), # moved to editorial.json
         ("resources", {"cpu": 1}), # moved to app.json
         ("lifecycle", {"a": 1}),   # moved to app.json
@@ -1017,6 +1018,49 @@ def test_rejects_an_escaping_manifest_from_subdir(tmp_path, subdir):
     assert errors_for(tmp_path, base_registry(entry), base_editorial(), _order_with_developer_tools()) != []
 
 
+SUBDIR_HIDDEN_BEHIND_A_NEWLINE = [
+    "ok\n../etc",
+    "ok\n/etc/passwd",
+    "ok\n..\\windows",
+    "src/apps\n",
+    "ok\r\n../x",
+]
+
+
+def _subdir_errors(tmp_path, where: str, subdir: str) -> list[str]:
+    if where == "published":
+        return published_errors_for(
+            {
+                "name": "demo-app",
+                "source": {"type": "git", "url": "https://x/a.git", "ref": "a" * 40, "subdir": subdir},
+            }
+        )
+    if where == "sourceGit":
+        entry = app()
+        entry["source"]["subdir"] = subdir
+    else:
+        entry = builtin(
+            manifest_from={
+                "url": "https://github.com/kirodotdev/KiroCrew.git",
+                "ref": "main",
+                "subdir": subdir,
+            }
+        )
+    return errors_for(tmp_path, base_registry(entry), base_editorial(), _order_with_developer_tools())
+
+
+@pytest.mark.parametrize("where", ["sourceGit", "manifestFrom", "published"])
+@pytest.mark.parametrize("subdir", SUBDIR_HIDDEN_BEHIND_A_NEWLINE)
+def test_subdir_guard_is_not_hidden_behind_a_newline(tmp_path, where, subdir):
+    """Issue #16. Under Python `re`, which `validate.py` runs through jsonschema,
+    `.` stops at a newline and `$` matches before a trailing one. So a `(?!.*\\.\\.)`
+    lookahead saw only the first line, and `ok\\n../etc` passed the traversal
+    guard. The control case proves each shape is otherwise valid, so the
+    rejection is the guard's and not some unrelated error."""
+    assert _subdir_errors(tmp_path, where, "src/apps") == []
+    assert _subdir_errors(tmp_path, where, subdir) != []
+
+
 # --------------------------------------------------------------------------
 # The PUBLISHED schema, checked directly.
 #
@@ -1091,6 +1135,39 @@ def test_published_builtin_cannot_carry_a_fetch_target(extra):
     to publish to remember to strip. `manifestFrom` is in this list because
     leaking it is the specific regression the strip prevents."""
     assert published_errors_for(published_builtin(**extra)) != []
+
+
+# ---------------------------------------------------------------------------
+# A published entry's `minKiroCrewVersion`
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "version", ["0.16.0", "0.2.0-nightly.20260806t065257", "0.2.0-rc.1", "1.0.0+build.5"]
+)
+def test_published_entry_accepts_a_min_kiro_crew_version(version):
+    """Without the property, `additionalProperties: false` on the entry rejects
+    every document that carries it, so publish could not ship the field at all."""
+    assert published_errors_for({**published_builtin(), "minKiroCrewVersion": version}) == []
+
+
+@pytest.mark.parametrize(
+    "version",
+    [
+        "latest",
+        "0.16",
+        "v0.16.0",
+        "",
+        "0.16.0junk",
+        "0.16.0 see evil.example",  # under the cap: fails on the `$` anchor
+        "0.16.0-" + "a" * 26,  # 33 characters, a valid shape: fails on maxLength
+        16,
+    ],
+)
+def test_published_entry_rejects_a_malformed_min_kiro_crew_version(version):
+    """Each case fails on the one constraint it names: the trailing-payload cases
+    sit under 32 characters, and the over-long one matches the pattern."""
+    assert published_errors_for({**published_builtin(), "minKiroCrewVersion": version}) != []
 
 
 # ---------------------------------------------------------------------------

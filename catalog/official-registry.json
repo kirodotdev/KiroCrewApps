@@ -41,7 +41,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/brunokktro/agent-dashboard.git",
-        "ref": "f206d494d7edd9811f3bc9f3f02eefe9a74918cf"
+        "ref": "5eef187b815b3d383a7e1adcdab72ce252e4096f"
       },
       "author": {
         "name": "brunokktro",
@@ -54,11 +54,28 @@
       "note": "Community app by an individual author. Pinned to the release branch because main deliberately tracks no build output - release is main plus one generated commit carrying frontend/dist and ui/dist, so the install needs no Node on the target machine."
     },
     {
+      "name": "agent-rd-team",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/JiaDe-Wu/agent-rd-team",
+        "ref": "b9e8c3578dbceee1f68f64f0d35ee711004cc9fb"
+      },
+      "author": {
+        "name": "JiaDe-Wu",
+        "url": "https://github.com/JiaDe-Wu",
+        "kind": "person"
+      },
+      "categories": [
+        "agents-automation"
+      ],
+      "note": "Individual author; public repo, Apache-2.0, v0.14.0 commit. In-process Python backend; enable asks to trust this app alone. sessionApproval for its own role sessions; checks, site and git use Kiro Crew's sandboxed spawn; runs/ and state/ are agentReadOnlyDirs. English; macOS/Linux, git, Node 22."
+    },
+    {
       "name": "agent-worlds",
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-agent-worlds",
-        "ref": "433c1e48900b816aa7ff87f400adc6d5dec2eff4"
+        "ref": "9ba160acbb485894f9a8e7dfbe4cc8da5cd36951"
       },
       "categories": [
         "agents-automation"
@@ -91,7 +108,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-auto-research",
-        "ref": "a4688e7331d3a280d56e90eedfbd437601f9de52"
+        "ref": "294c180516082b746dabd79f77007f854f103786"
       },
       "categories": [
         "research-writing"
@@ -143,7 +160,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-code-review-sage",
-        "ref": "711261d196f5ea4fa8027bbaa0e4991b11f3d402"
+        "ref": "4031b962789d123a28b3d7abbb6995ad70f8c4b8"
       },
       "categories": [
         "developer-tools"
@@ -175,11 +192,28 @@
       "note": "Replaces the Cmd+K surface, so it declares ui.overlays and no page. Without a row here it is absent from Discover AND from the launcher's own app list, leaving a Library row as its only trace."
     },
     {
+      "name": "commit-oracle",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/reprodev/commit-oracle",
+        "ref": "2baadcfa6c73d4db47ead69a80726685f46e13d2"
+      },
+      "categories": [
+        "developer-tools"
+      ],
+      "author": {
+        "name": "ReproDev",
+        "url": "https://github.com/reprodev",
+        "kind": "person"
+      },
+      "note": "Individual author; public repo, MIT, pinned to a main commit; needs a trust grant. In-gateway Python backend keeps up to 60 readings; no process or network. Two crons (each needs a project path) run its agent, whose allowlist grants only exact read-only git log/shortlog/rev-list/ls-files/grep forms."
+    },
+    {
       "name": "crew-companion",
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-crew-companion",
-        "ref": "2eb2e98469149ea740d7f82b6df701dbf872c9a3"
+        "ref": "e84d68868399647b39fa837e935debe18041c9b4"
       },
       "categories": [
         "other"
@@ -196,7 +230,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-design-critique",
-        "ref": "092451a698caad5708379bca5437c58d5cf6f1d9"
+        "ref": "0f54434d28a2fb8515d9b39878eef29bbd07646b"
       },
       "categories": [
         "productivity"
@@ -213,7 +247,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-design-tweak",
-        "ref": "deff125f4abf4657575f7c03f289bb25d3e37a8d"
+        "ref": "03a79a52ab2e670b2e72d658408b15611acae2c2"
       },
       "categories": [
         "developer-tools"
@@ -246,7 +280,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-file-explorer",
-        "ref": "9ccc81e91d2b86b5d5cde214c0bfdf3a71a570aa"
+        "ref": "864051f69c16992562f30ebd087644672a9b29fd"
       },
       "categories": [
         "developer-tools"
@@ -263,7 +297,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-issue-radar",
-        "ref": "8e57db85e15e2d53fcd58808aeeac8f54734c6f3"
+        "ref": "fb3dbc6534efc6e5dc9295a3b2d5eb39d24e8ea7"
       },
       "categories": [
         "developer-tools"
@@ -276,11 +310,28 @@
       "note": "First-party app, formerly built into Kiro Crew; existing installs move to this repository automatically from Kiro Crew 0.13.0. ref must equal the commit pinned in that release's src/kiro_crew/apps/adoption-pins.json; merge together with the Kiro Crew pin PR that adds it."
     },
     {
+      "name": "kipo",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/masterphelps/kipo",
+        "ref": "c5faa8f24b37bf85c78e48e7c85d67a6df74ad2c"
+      },
+      "categories": [
+        "developer-tools"
+      ],
+      "author": {
+        "name": "Nick Phelps",
+        "url": "https://github.com/masterphelps",
+        "kind": "person"
+      },
+      "note": "Individual author; public repo, Apache-2.0, pinned to a main commit; needs a trust grant, a sessionApproval consent and a signed-in gh. NOT read-only: its Python backend (standard sandbox; none on native Windows) creates, edits and closes issues, adds labels and worktrees; agents push and merge PRs."
+    },
+    {
       "name": "md-notebook",
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-md-notebook",
-        "ref": "ad86662fc977fa3c459a4477021d9076d000d650"
+        "ref": "2125c49f867db2902c2e15a52aa1c0f901aa4c65"
       },
       "categories": [
         "productivity"
@@ -297,7 +348,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-meetings",
-        "ref": "a1e710690930abc025f051a97e20fe9db502d7f7"
+        "ref": "f813756bd6b3a41fdc1b5775af72f558a4fda9aa"
       },
       "categories": [
         "productivity"
@@ -313,7 +364,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-mochi",
-        "ref": "5db17b967894c411621ea6dcfba294da262d4173"
+        "ref": "692a8053cd06914ba5bb0266647e3d4a6945721e"
       },
       "categories": [
         "other"
@@ -330,7 +381,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-ops-mission-control",
-        "ref": "92e26de80e09f5ce1cbb2051eab43bd5c919eb31"
+        "ref": "53f3c161225c88412d224ec29800036ce6acee24"
       },
       "categories": [
         "oncall-ops"
@@ -347,7 +398,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-papyrus",
-        "ref": "36e0bc725796e37240fc854eaf905948ab1c4c7a"
+        "ref": "ffc0d1c247452018009353b796a78ae0d95b757a"
       },
       "categories": [
         "research-writing"
@@ -380,7 +431,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-pptx-maker",
-        "ref": "a622dc0eff74ffe2e927871f07400e7ab21ee5da"
+        "ref": "1928fde9dd1b7008d1ed8656c0b8898d4b5a3bf0"
       },
       "categories": [
         "research-writing"
@@ -427,11 +478,28 @@
       }
     },
     {
+      "name": "service-map",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/dongsinhho/service-map",
+        "ref": "6171ab1a5405d237590b71f0e82542907980b030"
+      },
+      "author": {
+        "name": "dongsinhho",
+        "url": "https://github.com/dongsinhho",
+        "kind": "person"
+      },
+      "categories": [
+        "developer-tools"
+      ],
+      "note": "Individual author; public repo, MIT, pinned to the v0.3.1 commit. UI only: no backend, agents, skills, cron, hooks, MCP, permissions or install scripts. Draws a JSON file the user opens, keeps the last one in browser storage, and can open an unsent chat draft asking an agent to write that file."
+    },
+    {
       "name": "spec-builder",
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-spec-builder",
-        "ref": "79de0b4e3581bcbde1a021d9a335c63f45a44f30"
+        "ref": "d23249373e9fedc8f4d5c3d828edb376a52f396a"
       },
       "categories": [
         "developer-tools"
@@ -442,6 +510,23 @@
         "kind": "org"
       },
       "note": "First-party app, formerly built into Kiro Crew; existing installs move to this repository automatically from Kiro Crew 0.14.0. ref must equal the commit pinned in that release's src/kiro_crew/apps/adoption-pins.json; merge together with the Kiro Crew pin PR that adds it."
+    },
+    {
+      "name": "redmine-board",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/okajun35/kirocrew-for-redmine",
+        "ref": "3f92736b977dffd144c5eb90b54d9c000f449853"
+      },
+      "author": {
+        "name": "okajun35",
+        "url": "https://github.com/okajun35",
+        "kind": "person"
+      },
+      "categories": [
+        "developer-tools"
+      ],
+      "note": "Individual author; public repo, MIT, pinned to the v0.1.2 commit. NOT read-only: in-gateway Python routes and a 15-min sync call the user's Redmine with their own API key (stored 0600, kept on uninstall). Bundled agent and MCP read issues; every Redmine write needs the owner. Needs a trust grant."
     },
     {
       "name": "workflows",
@@ -479,6 +564,23 @@
       "note": "Cross-session work overview (Needs you / Running / Done) with a private Conductor panel; public repo."
     },
     {
+      "name": "crew-pulse",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/ivikash/KiroCrew-Pulse",
+        "ref": "713b77a8bd23f9cb01786aa1046fc57ef8f9f624"
+      },
+      "author": {
+        "name": "Vikash Agrawal",
+        "url": "https://github.com/ivikash",
+        "kind": "person"
+      },
+      "categories": [
+        "agents-automation"
+      ],
+      "note": "Individual author; public repo, Apache-2.0, pinned to the main commit the author chose. UI only: no backend, agents, skills, cron, hooks, MCP or install scripts. NOT read-only: on its page the owner approves or rejects pending tool calls, answers question cards and sends messages to their sessions."
+    },
+    {
       "name": "endless-worlds",
       "source": {
         "type": "git",
@@ -511,6 +613,23 @@
         "productivity"
       ],
       "note": "Plain-text todo.txt manager over a local file; public repo, individual author. Backend and UI only, no skills and no install hooks."
+    },
+    {
+      "name": "video-builder-team",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/JiaDe-Wu/video-builder-team",
+        "ref": "9ec70a8446c8bf3c0e3fce88ba3a4dd48c81c67c"
+      },
+      "author": {
+        "name": "JiaDe-Wu",
+        "url": "https://github.com/JiaDe-Wu",
+        "kind": "person"
+      },
+      "categories": [
+        "agents-automation"
+      ],
+      "note": "Individual author; Apache-2.0, v0.5.0; needs a trust grant. In-gateway backend, 18 agents; sessionApproval: role sessions in Trust. Runs what they write in the standard sandbox; own writes follow no link; state agent-read-only. Narration to Polly/Edge. Kiro Crew 0.14.0+; Node 22+, ffmpeg, Chrome."
     },
     {
       "name": "dynatrace",
@@ -552,7 +671,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/chhanz/html-studio",
-        "ref": "761e3cbc8e18e90c6b4e89e744b50ddad34c7077"
+        "ref": "a25379a4bc78e0ef5d9911fcd7dea5217cc2aa5e"
       },
       "author": {
         "name": "chhanz",
@@ -562,7 +681,7 @@
       "categories": [
         "productivity"
       ],
-      "note": "Community app by an individual author; public repo, Apache-2.0. View, edit, check and present HTML slide decks beside the agent that writes them. Pinned to a release-v<version> branch commit, which carries the built UI (main is sources only). Python stdlib backend, one skill, no cron."
+      "note": "Individual author; public repo, Apache-2.0. View, edit, check and present HTML slide decks beside the agent that writes them. Pinned to a release-v<version> commit carrying the built UI. Python stdlib backend, one skill, no cron; writes to a user session only if the owner links it to a deck."
     },
     {
       "name": "aidlc-studio",
@@ -582,11 +701,28 @@
       "note": "Individual author; public repo, Apache-2.0, pinned to v1.0.1; bundles MIT-0 AI-DLC Workflows 2.7.1. NOT read-only: installs that harness into repos the owner registers and relays the owner's confirmed gate decisions to the intent's chat; needs a trust grant. No git writes, network, cron or MCP."
     },
     {
+      "name": "github-projects",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/pinhogo/kirocrew-github-projects",
+        "ref": "c634485808faccf110fee1e86a4ae5b38d81bcb4"
+      },
+      "author": {
+        "name": "pinhogo",
+        "url": "https://github.com/pinhogo",
+        "kind": "person"
+      },
+      "categories": [
+        "developer-tools"
+      ],
+      "note": "Individual author; public repo, MIT, pinned to the v1.0.1 commit. NOT read-only: its Python backend runs `gh api graphql` with the user's own GitHub CLI login to create, move and delete Projects v2 items; needs a trust grant. UI text is Portuguese only. No cron, hooks, MCP or install scripts."
+    },
+    {
       "name": "mood-music",
       "source": {
         "type": "git",
         "url": "https://github.com/iamwhatever/kirocrew-app-mood-music",
-        "ref": "01fe0eaf347966608a065f3ce9657c64301f2c0a"
+        "ref": "c9d5e90e70345ad360bdd58cc9ffc600c9aa6265"
       },
       "author": {
         "name": "iamwhatever",
@@ -596,7 +732,138 @@
       "categories": [
         "other"
       ],
-      "note": "Mood-matched songs in Crew browser (YouTube/bilibili); page shows buddy's browser. Buddy chat hidden, in Crew memory. Solo author. Backend, song-end hook, UI, 2 agents, 1 skill. Asks sessionApproval, hiddenSessions, chatSlots, browserSites, browser:view. Needs KiroCrew#39018, #39943, #40261, #40727."
+      "note": "Mood-matched songs in Crew browser (YouTube, bilibili, Spotify, Amazon/Apple Music, SoundCloud). Buddy chat hidden. Solo author. Backend, song-end hook, UI, 2 agents, 1 skill. Asks sessionApproval, hiddenSessions, chatSlots, browserSites, browserRecipes (opt-in), browser:view. Needs Crew 0.14.0+."
+    },
+    {
+      "name": "kiro-code-reviewer",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/KiroCrewCaptain/kirocrew-app-kiro-reviewer",
+        "ref": "52226082583744e8377276ddcef3fa0e2bbabd68"
+      },
+      "categories": [
+        "developer-tools"
+      ],
+      "author": {
+        "name": "Kiro Crew",
+        "url": "https://github.com/KiroCrewCaptain",
+        "kind": "org"
+      },
+      "note": "First-party app, in preview. Pre-PR AI code review on the Kiro review service: page, MCP tools, code-review skill and a gateway route hook. The page uses Crew's Kiro sign-in and asks kiroOperations (8 review operations, Crew 0.14+); the MCP tools need a Kiro API key. macOS, Linux, Windows."
+    },
+    {
+      "name": "crew-calendar",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/shblue21/kiro-calendar.git",
+        "ref": "v0.1.2"
+      },
+      "author": {
+        "name": "Jihun Kim",
+        "url": "https://github.com/shblue21",
+        "kind": "person"
+      },
+      "categories": [
+        "productivity"
+      ],
+      "note": "Individual author; public repo, MIT. The release tag includes a prebuilt UI and Universal macOS helper. Python routes and MCP server require app trust. Apple Calendar writes require native confirmation. No cron."
+    },
+    {
+      "name": "usage-lens",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/vokako/kirocrew-usage-lens",
+        "ref": "e1525fc06b75d97a1cfe5734eaa2c1089d92abcb"
+      },
+      "author": {
+        "name": "vokako",
+        "url": "https://github.com/vokako",
+        "kind": "person"
+      },
+      "categories": [
+        "developer-tools"
+      ],
+      "note": "Individual author; public repo, MIT, pinned to 0.1.0 (e1525fc). Read-only: reads the gateway's usage/tokens shards, crons.json job names, session-log titles and the gateway's cached credit figures. GET-only Python routes; needs a trust grant. No storage, network, cron or MCP."
+    },
+    {
+      "name": "multiplex",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/Premshay/kirocrew-multiplex",
+        "ref": "68f158fcfc86f81ca202f6e8dfe85d528bca61a2"
+      },
+      "author": {
+        "name": "Premshay",
+        "url": "https://github.com/Premshay",
+        "kind": "person"
+      },
+      "categories": [
+        "agents-automation"
+      ],
+      "note": "Individual author; public repo, MIT, pinned to the v0.1.1 commit. Cross-agent session overview with checkpoints. In-gateway Python backend, needs a trust grant; reads bounded head/tail metadata of Claude/Codex transcripts inside declared workspace roots. No network, cron, skills or MCP."
+    },
+    {
+      "name": "workflow-lens",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/Premshay/kirocrew-workflow-lens",
+        "ref": "3d17ac8bed1c8fdad46a4c7c3fa4e92d5500c709"
+      },
+      "author": {
+        "name": "Premshay",
+        "url": "https://github.com/Premshay",
+        "kind": "person"
+      },
+      "categories": [
+        "agents-automation"
+      ],
+      "note": "Individual author; public repo, MIT, pinned to 2.0.2. Read-only: reads Claude Code workflow files under ~/.claude/projects, so it shows nothing for other harnesses. GET-only Python routes; needs agent.apps_allow_third_party. Launcher only prefills the composer. No storage, network, cron or MCP."
+    },
+    {
+      "name": "secret-santa",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/prateek98121/kirocrew-app-secret-santa",
+        "ref": "v0.1.1"
+      },
+      "author": {
+        "name": "prateek98121",
+        "url": "https://github.com/prateek98121",
+        "kind": "person"
+      },
+      "categories": [
+        "other"
+      ],
+      "note": "Individual author; public repo, Apache-2.0, pinned to the v0.1.0 tag. Gift exchange with per-person secret words. In-gateway Python routes behind the owner gate, stores one JSON file in the app's data folder, so it needs a trust grant. No network, cron or MCP."
+    },
+    {
+      "name": "voice-mode",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/Bunny-Developer-Org/kirocrew-voice-mode-app.git",
+        "ref": "v0.3.0"
+      },
+      "categories": [
+        "productivity"
+      ],
+      "note": "Individual author; public repo, MIT, pinned to v0.3.0 (2b7530e). Voice relay for the current session via Gemini Live, Grok Voice or OpenAI Realtime, user brings own API keys. Python backend, network, sessionApproval, /api/chat; macOS and Linux."
+    },
+    {
+      "name": "agentmon-live",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/codenotary/agentmon-live.git",
+        "ref": "v0.50.0"
+      },
+      "author": {
+        "name": "Codenotary",
+        "url": "https://github.com/codenotary",
+        "kind": "org"
+      },
+      "categories": [
+        "developer-tools"
+      ],
+      "note": "Codenotary; public repo, Apache-2.0. Read-only app: reads Kiro Crew's session logs and changes no chat state. Ships a Python startup hook (standard library only) that starts a local Node web server on 127.0.0.1, so it needs node on the machine and the user's trust for third-party app code."
     },
     {
       "name": "alba",

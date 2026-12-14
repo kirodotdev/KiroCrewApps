@@ -19,7 +19,9 @@ committed to this repository, and the publish pipeline only ever reads
 The published catalog is the store's **inventory, not just its copy**: a
 KiroCrew client installs a `git`-source entry by fetching exactly the commit the
 published document pins (`source.ref`), and reads update availability from the
-entry's `version` field rather than any branch tip. Publishing a new entry here
+entry's `version` field rather than any branch tip. When the pinned `app.json`
+states `minKiroCrewVersion`, the entry carries it beside `version`, and a client
+older than that does not offer the update. Publishing a new entry here
 is what makes a third-party app installable — previously that required shipping
 a KiroCrew release with an updated bundled seed.
 
@@ -33,11 +35,13 @@ in the KiroCrew repository. This README covers the mechanics.
 | `catalog/official-registry.json` | **Authored** app catalog — the file curators edit |
 | `catalog/editorial.json` | **Authored** Discover layout — which apps are featured, and how |
 | `catalog/category-order.json` | **Authored** order of the category rail, and nothing else |
+| `catalog/usage-scores.json` | **Generated** per-app usage score for Discover's Recommended order, written by Kiro Crew's `scripts/build_app_usage_scores.py`; required to publish |
 | `schema/authored-registry.schema.json` | Contract for authored input (what a human may write) |
 | `schema/official-registry.schema.json` | Contract for the **published** document (the wire format) |
 | `schema/editorial.schema.json` | Contract for the editorial feed |
 | `schema/category-order.schema.json` | Contract for the rail order |
-| `tools/validate.py` | The gate: schema + cross-document invariants, offline |
+| `schema/usage-scores.schema.json` | Contract for the usage scores |
+| `tools/validate.py` | The gate: schema + cross-document invariants, offline; `--stable-kiro-crew` adds the one online check |
 | `tools/publish.py` | Resolve → bake → stamp → sign the published documents |
 | `tools/verify_dist.py` | Verifies published artifacts against `keys/*.pub` |
 | `tools/format.py` | Normalizes authored files so diffs stay semantic |
@@ -124,6 +128,7 @@ would break one of them:
 | `source.sourceTag` | forbidden | present when the ref was a tag, generated |
 | Display fields (`displayName`, `summary`, `author`, `tags`, …) | **forbidden** | present, generated |
 | `generatedAt` / `revision` | forbidden | stamped by CI |
+| `updatedAt` | forbidden | git entries only: the pinned commit's committer date, generated; absent means unknown |
 
 A curator writes a branch because pinning is the pipeline's job, not a human's.
 The pin is load-bearing on the client side: an install fetches that exact commit
@@ -159,7 +164,7 @@ pip install -r tools/requirements.txt
 
 # edit catalog/official-registry.json and/or catalog/editorial.json
 python tools/format.py      # normalize
-python tools/validate.py    # same verdict CI will give
+python tools/validate.py --stable-kiro-crew   # same verdict CI will give
 ```
 
 Adding an app is two fields:
@@ -213,6 +218,15 @@ then render wrong in the store:
 - A reinstatement has a matching tombstone. A reinstatement is the only thing
   that clears a persisted tombstone, so one with a typo'd name would otherwise
   be a silent no-op.
+- With `--stable-kiro-crew`, which CI passes: no `git` or `release` entry pins a
+  ref whose `app.json` sets a `minKiroCrewVersion` newer than the newest stable
+  Kiro Crew release, meaning a published release of kirodotdev/KiroCrew that is
+  not a prerelease. A client offers an update from `version` alone, so such a
+  ref is an Update that every stable host is then refused at install. A release
+  candidate does not count, and the check fails closed when the release list or
+  a manifest cannot be read. It is the gate's only online check: it reads each
+  manifest through `tools/publish.py`'s own resolver and fetcher, and uses
+  `GITHUB_TOKEN`, when set, against the API rate limit.
 
 ## Removing an app
 
@@ -285,8 +299,8 @@ python tools/publish.py --out dist --dry-run
 KIROCREW_REGISTRY_KMS_KEY_ID=alias/kirocrew-apps-registry python tools/publish.py --out dist
 ```
 
-Output is `official-registry.json`, `editorial.json`, `category-order.json`, and
-a `.sig` sidecar for each.
+Output is `official-registry.json`, `editorial.json`, `category-order.json`,
+`usage-scores.json`, and a `.sig` sidecar for each.
 
 The private half never leaves KMS. Publishing asks for a signature over a digest
 it computed; it cannot read key material, so access to a runner buys signing for
@@ -334,6 +348,7 @@ bytes that disagree with the pin.
 https://apps.crew.kiro.dev/official-registry.json
 https://apps.crew.kiro.dev/editorial.json
 https://apps.crew.kiro.dev/category-order.json
+https://apps.crew.kiro.dev/usage-scores.json
 ```
 
 `docs/distribution.md` has the bucket, the OIDC role, the object layout, and the
@@ -356,8 +371,7 @@ unsigned.
 listing an app requires, what to run before opening a pull request, and how the
 review lanes read [AUTOSDE.yaml](AUTOSDE.yaml). Report problems as a
 [GitHub issue](https://github.com/kirodotdev/KiroCrewApps/issues); report
-vulnerabilities privately per [SECURITY.md](SECURITY.md), which also says why a
-listed third-party app is out of scope.
+vulnerabilities privately per [SECURITY.md](SECURITY.md).
 
 ## License
 
