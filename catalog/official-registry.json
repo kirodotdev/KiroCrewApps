@@ -230,7 +230,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-design-critique",
-        "ref": "092451a698caad5708379bca5437c58d5cf6f1d9"
+        "ref": "0f54434d28a2fb8515d9b39878eef29bbd07646b"
       },
       "categories": [
         "productivity"
@@ -297,7 +297,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-issue-radar",
-        "ref": "8e57db85e15e2d53fcd58808aeeac8f54734c6f3"
+        "ref": "fb3dbc6534efc6e5dc9295a3b2d5eb39d24e8ea7"
       },
       "categories": [
         "developer-tools"
@@ -381,7 +381,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-ops-mission-control",
-        "ref": "92e26de80e09f5ce1cbb2051eab43bd5c919eb31"
+        "ref": "53f3c161225c88412d224ec29800036ce6acee24"
       },
       "categories": [
         "oncall-ops"
@@ -499,7 +499,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-spec-builder",
-        "ref": "efd6cdae32c0dfdc5d68f1adbdf7f438db186f58"
+        "ref": "d23249373e9fedc8f4d5c3d828edb376a52f396a"
       },
       "categories": [
         "developer-tools"
@@ -671,7 +671,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/chhanz/html-studio",
-        "ref": "5cb3e6df0071a6d29a7a78e6b194cebc1b3f41bc"
+        "ref": "a25379a4bc78e0ef5d9911fcd7dea5217cc2aa5e"
       },
       "author": {
         "name": "chhanz",
@@ -699,6 +699,23 @@
         "developer-tools"
       ],
       "note": "Individual author; public repo, Apache-2.0, pinned to v1.0.1; bundles MIT-0 AI-DLC Workflows 2.7.1. NOT read-only: installs that harness into repos the owner registers and relays the owner's confirmed gate decisions to the intent's chat; needs a trust grant. No git writes, network, cron or MCP."
+    },
+    {
+      "name": "github-projects",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/pinhogo/kirocrew-github-projects",
+        "ref": "c634485808faccf110fee1e86a4ae5b38d81bcb4"
+      },
+      "author": {
+        "name": "pinhogo",
+        "url": "https://github.com/pinhogo",
+        "kind": "person"
+      },
+      "categories": [
+        "developer-tools"
+      ],
+      "note": "Individual author; public repo, MIT, pinned to the v1.0.1 commit. NOT read-only: its Python backend runs `gh api graphql` with the user's own GitHub CLI login to create, move and delete Projects v2 items; needs a trust grant. UI text is Portuguese only. No cron, hooks, MCP or install scripts."
     },
     {
       "name": "mood-music",
@@ -801,6 +818,18 @@
         "other"
       ],
       "note": "Individual author; public repo, Apache-2.0, pinned to the v0.1.0 tag. Gift exchange with per-person secret words. In-gateway Python routes behind the owner gate, stores one JSON file in the app's data folder, so it needs a trust grant. No network, cron or MCP."
+    },
+    {
+      "name": "voice-mode",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/Bunny-Developer-Org/kirocrew-voice-mode-app.git",
+        "ref": "v0.3.0"
+      },
+      "categories": [
+        "productivity"
+      ],
+      "note": "Individual author; public repo, MIT, pinned to v0.3.0 (2b7530e). Voice relay for the current session via Gemini Live, Grok Voice or OpenAI Realtime, user brings own API keys. Python backend, network, sessionApproval, /api/chat; macOS and Linux."
     },
     {
       "name": "agentmon-live",
