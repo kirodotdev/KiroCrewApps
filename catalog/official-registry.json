@@ -701,6 +701,23 @@
       "note": "Individual author; public repo, Apache-2.0, pinned to v2.0.1; bundles MIT-0 AI-DLC Workflows 2.11.3. NOT read-only: installs that harness into repos the owner registers and relays the owner's confirmed gate decisions to the intent's chat; needs a trust grant. No git writes, network, cron or MCP."
     },
     {
+      "name": "aidlc-board",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/Sibakeny/aidlc-board",
+        "ref": "156ed1f05f22f20a5135330d31f0ecd8bdd5c6a2"
+      },
+      "author": {
+        "name": "Sibakeny",
+        "url": "https://github.com/Sibakeny",
+        "kind": "person"
+      },
+      "categories": [
+        "developer-tools"
+      ],
+      "note": "Individual author; public repo, MIT, pinned to a main commit. NOT read-only: loopback backend reads a project's aidlc/ records for any signed caller; owner only, it rewrites one [Answer]: line and runs the aidlc CLI (fixed args) to install AI-DLC there. Page chats as the owner; needs a trust grant."
+    },
+    {
       "name": "github-projects",
       "source": {
         "type": "git",
