@@ -786,6 +786,23 @@
       "note": "First-party app, in preview. Pre-PR AI code review on the Kiro review service: page, MCP tools, code-review skill and a gateway route hook. The page uses Crew's Kiro sign-in and asks kiroOperations (8 review operations, Crew 0.14+); the MCP tools need a Kiro API key. macOS, Linux, Windows."
     },
     {
+      "name": "crew-calendar",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/shblue21/kiro-calendar.git",
+        "ref": "v0.1.3"
+      },
+      "author": {
+        "name": "Jihun Kim",
+        "url": "https://github.com/shblue21",
+        "kind": "person"
+      },
+      "categories": [
+        "productivity"
+      ],
+      "note": "Individual author. Public repo, MIT. Python routes and MCP server require app trust. On macOS 14+, onInstall builds the optional Apple Calendar helper from Swift source when developer tools are available. Each Apple Calendar save requires native confirmation. Supports macOS and Linux. No cron."
+    },
+    {
       "name": "usage-lens",
       "source": {
         "type": "git",
