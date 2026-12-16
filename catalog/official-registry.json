@@ -932,6 +932,23 @@
         "research-writing"
       ],
       "note": "Keenable (keenableai), the vendor; public repo, MIT; pinned to the reviewed main commit (no tags). Declarations only: one skill and one remote MCP server the vendor runs at api.keenable.ai, whose tools can change with no re-pin. No backend, hooks, cron or UI; needs a trust grant."
+    },
+    {
+      "name": "pit-stop",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/prateek98121/kirocrew-app-pit-stop",
+        "ref": "v0.4.0"
+      },
+      "author": {
+        "name": "prateek98121",
+        "url": "https://github.com/prateek98121",
+        "kind": "person"
+      },
+      "categories": [
+        "agents-automation"
+      ],
+      "note": "Individual author; public repo, Apache-2.0, pinned to v0.4.0. Reads the gateway's session transcripts, read-only. Owner-gated routes; writes its data folder, and ~/.kiro/steering/pit-stop.md only on the owner's click. Calls POST /api/lessons on save. One skill; no network, cron or MCP."
     }
   ],
   "removed": [],
