@@ -45,6 +45,7 @@ in the KiroCrew repository. This README covers the mechanics.
 | `tools/publish.py` | Resolve → bake → stamp → sign the published documents |
 | `tools/verify_dist.py` | Verifies published artifacts against `keys/*.pub` |
 | `tools/format.py` | Normalizes authored files so diffs stay semantic |
+| `tools/repin.py` | Daily re-pin: proposes a PR per official row with a newer installable version (see [Daily re-pin](#daily-re-pin)) |
 | `tests/` | Proves the gate still rejects what it should |
 
 ## Three documents, deliberately
@@ -227,6 +228,32 @@ then render wrong in the store:
   a manifest cannot be read. It is the gate's only online check: it reads each
   manifest through `tools/publish.py`'s own resolver and fetcher, and uses
   `GITHUB_TOKEN`, when set, against the API rate limit.
+
+## Daily re-pin
+
+`.github/workflows/repin.yml` runs `tools/repin.py --open-prs` once a day on
+`main` (a manual dispatch is a dry run unless asked otherwise). It looks only at
+official rows: `git` rows whose source is a `github.com` repository owned by
+kirodotdev or KiroCrewCaptain and whose `ref` is a commit. For each, it proposes
+one pull request moving `ref` forward, and only `ref`:
+
+- A row Kiro Crew adopts (named in `src/kiro_crew/apps/adoption-pins.json` of
+  the newest stable Kiro Crew release) moves to exactly that pin, never past it.
+  The pin records the App Kit level the app needs, which a manifest's
+  `minKiroCrewVersion` can understate.
+- Any other official row moves to the newest version on its default branch whose
+  `minKiroCrewVersion` the newest stable release meets, at the commit where that
+  version first appears in `app.json`.
+
+It never moves a row to a lower version or to a commit that is not ahead of the
+current one, never counts a release candidate, skips a re-pin that has an open
+pull request (or a leftover branch from a closed one), and never merges. Before
+opening, it runs the offline validator, the `--stable-kiro-crew` rule for the row
+and the format check on the edited file, because a pull request opened with
+`GITHUB_TOKEN` does not start `validate.yml`. Close and reopen such a pull
+request to run the CI lanes on it. Opening one needs the repository setting
+"Allow GitHub Actions to create and approve pull requests"; without it the run
+fails and says so. Run `python tools/repin.py` for a dry run.
 
 ## Removing an app
 
