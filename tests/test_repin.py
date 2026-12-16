@@ -332,8 +332,11 @@ class RecordingGH:
 
     def call(self, method, path, body=None, raw=False):
         self.calls.append((method, path))
-        for (m, p), (code, msg) in self.fail.items():
+        for (m, p), failure in self.fail.items():
             if m == method and p in path:
+                if isinstance(failure, Exception):
+                    raise failure
+                code, msg = failure
                 raise urllib.error.HTTPError(path, code, "x", {}, io.BytesIO(msg.encode()))
         if method == "GET":
             return {"sha": "b" * 40}
@@ -367,6 +370,25 @@ def test_refused_pull_request_creation_goes_red_and_names_the_setting():
     with pytest.raises(RuntimeError, match="Allow GitHub Actions to create and approve pull requests"):
         repin.open_pull_request(gh, "kirodotdev/KiroCrewApps", sha(1), bump(), "{}", "body", [])
     assert gh.calls[-1][0] == "DELETE"
+
+
+@pytest.mark.parametrize(
+    "where", [("PUT", "/contents/"), ("POST", "/pulls"), ("GET", "/contents/")]
+)
+@pytest.mark.parametrize("error", [TimeoutError("timed out"), urllib.error.URLError("reset")])
+def test_a_transport_failure_after_the_branch_exists_removes_it(where, error):
+    """A timeout after the branch was made must not leave it behind: a leftover
+    branch reads as a closed proposal, and every later run would skip the re-pin."""
+    gh = RecordingGH({where: error})
+    with pytest.raises(RuntimeError, match="cannot open the pull request"):
+        repin.open_pull_request(gh, "kirodotdev/KiroCrewApps", sha(1), bump(), "{}", "body", [])
+    assert gh.calls[-1][0] == "DELETE"
+
+
+def test_a_transport_failure_creating_the_branch_fails_only_that_re_pin():
+    gh = RecordingGH({("POST", "/git/refs"): TimeoutError("timed out")})
+    with pytest.raises(RuntimeError, match="cannot create branch"):
+        repin.open_pull_request(gh, "kirodotdev/KiroCrewApps", sha(1), bump(), "{}", "body", [])
 
 
 def test_an_existing_branch_without_an_open_pull_request_is_skipped():

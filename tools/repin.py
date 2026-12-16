@@ -524,6 +524,8 @@ def open_pull_request(
             # Deleting the branch is how to have it proposed again.
             return f"{bump.name}: skip, branch {bump.branch} exists with no open PR (delete it to re-propose)"
         raise RuntimeError(f"{bump.name}: cannot create branch {bump.branch}: HTTP {exc.code}") from exc
+    except Exception as exc:  # noqa: BLE001 - a timeout or reset fails this re-pin, not the run
+        raise RuntimeError(f"{bump.name}: cannot create branch {bump.branch}: {str(exc)[:200]}") from exc
     try:
         blob = gh.call("GET", f"/repos/{repo}/contents/{REGISTRY_REL}?ref={base_sha}")
         gh.call(
@@ -541,14 +543,21 @@ def open_pull_request(
             f"/repos/{repo}/pulls",
             {"title": bump.title, "head": bump.branch, "base": "main", "body": body, "draft": False},
         )
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", "replace")[:300]
+    except Exception as exc:  # noqa: BLE001 - every failure gets the same cleanup
         # Remove the branch this run just made, so tomorrow's run proposes it again
-        # instead of reading it as a closed proposal.
+        # instead of reading it as a closed proposal. If a timeout hid a PR that
+        # was in fact opened, deleting its branch closes it, and tomorrow's run
+        # opens it again.
         try:
             gh.call("DELETE", f"/repos/{repo}/git/refs/heads/{q(bump.branch)}")
         except Exception:  # noqa: BLE001 - the original error is the diagnosis
             pass
+        if not isinstance(exc, urllib.error.HTTPError):
+            raise RuntimeError(f"{bump.name}: cannot open the pull request: {str(exc)[:200]}") from exc
+        try:
+            detail = exc.read().decode("utf-8", "replace")[:300]
+        except Exception:  # noqa: BLE001
+            detail = ""
         if exc.code == 403 and _ACTIONS_PR_REFUSED in detail:
             raise RuntimeError(
                 f"{bump.name}: GitHub refused to let this workflow open a pull request. "
