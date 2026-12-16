@@ -247,7 +247,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-design-critique",
-        "ref": "092451a698caad5708379bca5437c58d5cf6f1d9"
+        "ref": "0f54434d28a2fb8515d9b39878eef29bbd07646b"
       },
       "categories": [
         "productivity"
@@ -314,7 +314,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-issue-radar",
-        "ref": "8e57db85e15e2d53fcd58808aeeac8f54734c6f3"
+        "ref": "fb3dbc6534efc6e5dc9295a3b2d5eb39d24e8ea7"
       },
       "categories": [
         "developer-tools"
@@ -398,7 +398,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-ops-mission-control",
-        "ref": "92e26de80e09f5ce1cbb2051eab43bd5c919eb31"
+        "ref": "53f3c161225c88412d224ec29800036ce6acee24"
       },
       "categories": [
         "oncall-ops"
@@ -516,7 +516,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-spec-builder",
-        "ref": "efd6cdae32c0dfdc5d68f1adbdf7f438db186f58"
+        "ref": "d23249373e9fedc8f4d5c3d828edb376a52f396a"
       },
       "categories": [
         "developer-tools"
@@ -688,7 +688,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/chhanz/html-studio",
-        "ref": "5cb3e6df0071a6d29a7a78e6b194cebc1b3f41bc"
+        "ref": "a25379a4bc78e0ef5d9911fcd7dea5217cc2aa5e"
       },
       "author": {
         "name": "chhanz",
@@ -705,7 +705,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/warren830/kirocrew-app-aidlc",
-        "ref": "v1.0.1"
+        "ref": "v2.0.1"
       },
       "author": {
         "name": "ychchen",
@@ -715,7 +715,41 @@
       "categories": [
         "developer-tools"
       ],
-      "note": "Individual author; public repo, Apache-2.0, pinned to v1.0.1; bundles MIT-0 AI-DLC Workflows 2.7.1. NOT read-only: installs that harness into repos the owner registers and relays the owner's confirmed gate decisions to the intent's chat; needs a trust grant. No git writes, network, cron or MCP."
+      "note": "Individual author; public repo, Apache-2.0, pinned to v2.0.1; bundles MIT-0 AI-DLC Workflows 2.11.3. NOT read-only: installs that harness into repos the owner registers and relays the owner's confirmed gate decisions to the intent's chat; needs a trust grant. No git writes, network, cron or MCP."
+    },
+    {
+      "name": "aidlc-board",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/Sibakeny/aidlc-board",
+        "ref": "8ac72a41fe9f4b8c398dca5523283996419dce68"
+      },
+      "author": {
+        "name": "Sibakeny",
+        "url": "https://github.com/Sibakeny",
+        "kind": "person"
+      },
+      "categories": [
+        "developer-tools"
+      ],
+      "note": "Individual author; public repo, MIT, pinned to a main commit. NOT read-only: loopback backend reads a project's aidlc/ records for any signed caller; owner only, it rewrites one [Answer]: line and runs the aidlc CLI (fixed args) to install AI-DLC there. Page chats as the owner; needs a trust grant."
+    },
+    {
+      "name": "github-projects",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/pinhogo/kirocrew-github-projects",
+        "ref": "556f9bfc2aec8edb7c51d2ab1fead37af781e6ec"
+      },
+      "author": {
+        "name": "pinhogo",
+        "url": "https://github.com/pinhogo",
+        "kind": "person"
+      },
+      "categories": [
+        "developer-tools"
+      ],
+      "note": "Individual author; public repo, MIT, pinned to the v1.1.1 commit. NOT read-only: Python backend runs `gh api graphql` with the user's GitHub CLI login to manage Projects v2 items and issues; needs a trust grant. Localized in EN/ES/PT-BR. No cron, hooks, MCP or install scripts."
     },
     {
       "name": "mood-music",
@@ -818,6 +852,69 @@
         "other"
       ],
       "note": "Individual author; public repo, Apache-2.0, pinned to the v0.1.0 tag. Gift exchange with per-person secret words. In-gateway Python routes behind the owner gate, stores one JSON file in the app's data folder, so it needs a trust grant. No network, cron or MCP."
+    },
+    {
+      "name": "voice-mode",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/Bunny-Developer-Org/kirocrew-voice-mode-app.git",
+        "ref": "v0.3.0"
+      },
+      "categories": [
+        "productivity"
+      ],
+      "note": "Individual author; public repo, MIT, pinned to v0.3.0 (2b7530e). Voice relay for the current session via Gemini Live, Grok Voice or OpenAI Realtime, user brings own API keys. Python backend, network, sessionApproval, /api/chat; macOS and Linux."
+    },
+    {
+      "name": "agentmon-live",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/codenotary/agentmon-live.git",
+        "ref": "v0.50.0"
+      },
+      "author": {
+        "name": "Codenotary",
+        "url": "https://github.com/codenotary",
+        "kind": "org"
+      },
+      "categories": [
+        "developer-tools"
+      ],
+      "note": "Codenotary; public repo, Apache-2.0. Read-only app: reads Kiro Crew's session logs and changes no chat state. Ships a Python startup hook (standard library only) that starts a local Node web server on 127.0.0.1, so it needs node on the machine and the user's trust for third-party app code."
+    },
+    {
+      "name": "alba",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/ggiallo28/kirocrew-alba-brief.git",
+        "ref": "v1.52.0"
+      },
+      "author": {
+        "name": "ggiallo28",
+        "url": "https://github.com/ggiallo28",
+        "kind": "person"
+      },
+      "categories": [
+        "productivity"
+      ],
+      "note": "Individual author; public repo, Apache-2.0, pinned to tag v1.52.0. Python backend (port 9187), 5-minute pipeline cron, MCP server with 15 tools (13 read-only), 2 agents, 4 skills; needs a trust grant. Read-only on connected apps; credentials in the OS secret store. Tested on macOS only."
+    },
+    {
+      "name": "keenable",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/keenableai/keenable-kiro-crew-app",
+        "ref": "fcff7156df6112591e1beceaa8eb3d3d9f65b496"
+      },
+      "author": {
+        "name": "Keenable",
+        "url": "https://github.com/keenableai",
+        "kind": "org"
+      },
+      "categories": [
+        "research-writing"
+      ],
+      "note": "Keenable (keenableai), the vendor; public repo, MIT; pinned to the reviewed main commit (no tags). Declarations only: one skill and one remote MCP server the vendor runs at api.keenable.ai, whose tools can change with no re-pin. No backend, hooks, cron or UI; needs a trust grant."
     }
   ],
   "removed": [],
