@@ -735,6 +735,23 @@
       "note": "Individual author; public repo, MIT, pinned to a main commit. NOT read-only: loopback backend reads a project's aidlc/ records for any signed caller; owner only, it rewrites one [Answer]: line and runs the aidlc CLI (fixed args) to install AI-DLC there. Page chats as the owner; needs a trust grant."
     },
     {
+      "name": "agent-harness-kit",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/Sibakeny/agent-harness-kit",
+        "ref": "45fb4dbb7945847df50284fcc1d0c6871986fea2"
+      },
+      "author": {
+        "name": "Sibakeny",
+        "url": "https://github.com/Sibakeny",
+        "kind": "person"
+      },
+      "categories": [
+        "developer-tools"
+      ],
+      "note": "Individual author; public repo, MIT, pinned to a main commit. NOT read-only: owner-only loopback backend reads agent files and session records, writes project agents and backups; page makes/saves agents via /api/agents/templates + /detail (prefix also: delete, reset, MCP). Needs a trust grant."
+    },
+    {
       "name": "github-projects",
       "source": {
         "type": "git",
