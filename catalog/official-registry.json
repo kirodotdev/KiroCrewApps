@@ -344,6 +344,23 @@
       "note": "Individual author; public repo, Apache-2.0, pinned to a main commit; needs a trust grant, a sessionApproval consent and a signed-in gh. NOT read-only: its Python backend (standard sandbox; none on native Windows) creates, edits and closes issues, adds labels and worktrees; agents push and merge PRs."
     },
     {
+      "name": "kirocrew-control",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/Maijied/kirocrew-control",
+        "ref": "423ad509c7724edaa4a1eb1b2d17d0b98e0456e4"
+      },
+      "author": {
+        "name": "Mohammad Maizied Hasan Majumder",
+        "url": "https://github.com/Maijied",
+        "kind": "person"
+      },
+      "categories": [
+        "developer-tools"
+      ],
+      "note": "Individual author; public repo, Apache-2.0, pinned to the v1.2.0 commit. NOT read-only: its backend and MCP tools run kirocrew, kiro, git and systemctl status commands; the backend also runs kirocrew doctor and starts Kiro IDE on request. Projects folder chosen on the page. Needs a trust grant."
+    },
+    {
       "name": "md-notebook",
       "source": {
         "type": "git",
