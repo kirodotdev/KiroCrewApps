@@ -58,12 +58,12 @@
       "source": {
         "type": "git",
         "url": "https://github.com/colorzhang/kirocrew-app-agent-factory",
-        "ref": "5242658466567e6976aeb9c2534c95b6ade269ad"
+        "ref": "b8d0bc6e078a13b29657187d9e5ffd221022374c"
       },
       "categories": [
         "agents-automation"
       ],
-      "note": "Individual author; pinned to the 0.3.0 commit, build output committed. Demo mode spends nothing. Factory mode is NOT read-only: runs lead + helper sessions on the owner's Kiro credits, creates and pushes private GitHub repos with the owner's token, calls Bedrock with their AWS credentials."
+      "note": "Individual author, Apache-2.0; pinned to a 0.3.0 commit, build output committed. Demo mode spends nothing. Factory mode is NOT read-only: runs lead + helper sessions on the owner's Kiro credits, creates and pushes private GitHub repos with the owner's token, calls Bedrock with their AWS credentials."
     },
     {
       "name": "agent-rd-team",
