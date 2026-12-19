@@ -820,6 +820,23 @@
       "note": "Individual author. Public repo, MIT. Python routes and MCP server require app trust. On macOS 14+, onInstall builds the optional Apple Calendar helper from Swift source when developer tools are available. Each Apple Calendar save requires native confirmation. Supports macOS and Linux. No cron."
     },
     {
+      "name": "linear-kanban",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/l3aki/LinearBoard",
+        "ref": "83fe988cc711da7a9f77889560e4388a38d47504"
+      },
+      "author": {
+        "name": "l3aki",
+        "url": "https://github.com/l3aki",
+        "kind": "person"
+      },
+      "categories": [
+        "productivity"
+      ],
+      "note": "Individual author; public repo, MIT, pinned to the v0.4.0 main commit. NOT read-only: in-gateway Python routes call Linear with the personal API key the owner saves per workspace (masked data/secrets/) and move issues; writes are owner-only, any dashboard session can read. Needs a trust grant."
+    },
+    {
       "name": "usage-lens",
       "source": {
         "type": "git",
