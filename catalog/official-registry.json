@@ -961,6 +961,23 @@
         "research-writing"
       ],
       "note": "Keenable (keenableai), the vendor; public repo, MIT; pinned to the reviewed main commit (no tags). Declarations only: one skill and one remote MCP server the vendor runs at api.keenable.ai, whose tools can change with no re-pin. No backend, hooks, cron or UI; needs a trust grant."
+    },
+    {
+      "name": "memory-sync",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/shervinafshar/memory-sync-app",
+        "ref": "v0.4.2"
+      },
+      "categories": [
+        "agents-automation"
+      ],
+      "author": {
+        "name": "Shervin Afshar",
+        "url": "https://github.com/shervinafshar",
+        "kind": "person"
+      },
+      "note": "Individual author; public repo, Apache-2.0, pinned to the v0.4.2 tag. NOT read-only: in-gateway Python backend reads and writes this instance's memory, memory files and Knowledge, and syncs with peers over Remote Crew links. Conflicts and deletes wait for the owner. macOS/Linux. Needs a trust grant."
     }
   ],
   "removed": [],
