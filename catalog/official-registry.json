@@ -967,7 +967,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/shervinafshar/memory-sync-app",
-        "ref": "v0.4.2"
+        "ref": "1382ab2f4622c3f5854d3eaeed4e64e6b28d73f9"
       },
       "categories": [
         "agents-automation"
@@ -977,7 +977,7 @@
         "url": "https://github.com/shervinafshar",
         "kind": "person"
       },
-      "note": "Individual author; public repo, Apache-2.0, pinned to the v0.4.2 tag. NOT read-only: in-gateway Python backend reads and writes this instance's memory, memory files and Knowledge, and syncs with peers over Remote Crew links. Conflicts and deletes wait for the owner. macOS/Linux. Needs a trust grant."
+      "note": "Individual author; public repo, Apache-2.0, pinned to the v0.4.3 commit. NOT read-only: in-gateway Python backend reads and writes this instance's memory, memory files and Knowledge, and syncs over Remote Crew links. Conflicts and deletes wait for the owner. macOS/Linux. Needs a trust grant."
     }
   ],
   "removed": [],
