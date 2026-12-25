@@ -104,7 +104,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-auto-improvement",
-        "ref": "0e1a22d2e10b49cef904d5839e9bb6d3ad2a4ab2"
+        "ref": "0a6f93d75675aa6836b08555e3472b757dd261fa"
       },
       "categories": [
         "developer-tools"
