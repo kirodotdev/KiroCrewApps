@@ -104,7 +104,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-auto-improvement",
-        "ref": "0a6f93d75675aa6836b08555e3472b757dd261fa"
+        "ref": "5146c8fc789c3e17b1b40e328344b03051f9aeb6"
       },
       "categories": [
         "developer-tools"
@@ -172,7 +172,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-code-review-sage",
-        "ref": "4031b962789d123a28b3d7abbb6995ad70f8c4b8"
+        "ref": "3d7a5dd6a557fadae4b6fe584a576a374654832a"
       },
       "categories": [
         "developer-tools"
@@ -259,7 +259,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-design-tweak",
-        "ref": "03a79a52ab2e670b2e72d658408b15611acae2c2"
+        "ref": "0da4879d121a304e87a66cef2af8327f75316947"
       },
       "categories": [
         "developer-tools"
@@ -360,7 +360,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-md-notebook",
-        "ref": "2125c49f867db2902c2e15a52aa1c0f901aa4c65"
+        "ref": "421fbc0d867b9fa5194515244b4fea4a7a11b96e"
       },
       "categories": [
         "productivity"
@@ -393,7 +393,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-mochi",
-        "ref": "692a8053cd06914ba5bb0266647e3d4a6945721e"
+        "ref": "0d6acbb980fedae08e002c1586517355e417f459"
       },
       "categories": [
         "other"
@@ -410,7 +410,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-ops-mission-control",
-        "ref": "53f3c161225c88412d224ec29800036ce6acee24"
+        "ref": "461bdb170a3da2d6bd05579a880ee7742c40a4ae"
       },
       "categories": [
         "oncall-ops"
@@ -443,7 +443,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-personal-shopper",
-        "ref": "2de66b467755be0104ec6b23884815c5213db409"
+        "ref": "d5efadb7cfc5bb89849437bd934e4c807f4eae49"
       },
       "categories": [
         "productivity"
@@ -528,7 +528,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-spec-builder",
-        "ref": "d23249373e9fedc8f4d5c3d828edb376a52f396a"
+        "ref": "fad4c2c6e65d15e0927a0bdce9f1b48498e00ccf"
       },
       "categories": [
         "developer-tools"
