@@ -104,7 +104,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-auto-improvement",
-        "ref": "5146c8fc789c3e17b1b40e328344b03051f9aeb6"
+        "ref": "687ee475bace0bd02ff758922b54b1893b208f18"
       },
       "categories": [
         "developer-tools"
@@ -172,7 +172,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-code-review-sage",
-        "ref": "3d7a5dd6a557fadae4b6fe584a576a374654832a"
+        "ref": "5d2549f53c53d22ba49952523d5515566bb27fce"
       },
       "categories": [
         "developer-tools"
@@ -292,7 +292,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-file-explorer",
-        "ref": "3b582876cc18652ae2d972652a2adfb764418275"
+        "ref": "db199492805521724093e93cac05d237356d8d78"
       },
       "categories": [
         "developer-tools"
@@ -377,7 +377,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-meetings",
-        "ref": "f813756bd6b3a41fdc1b5775af72f558a4fda9aa"
+        "ref": "411b349288628e1951b7ac94a508138256d24014"
       },
       "categories": [
         "productivity"
@@ -393,7 +393,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-mochi",
-        "ref": "0d6acbb980fedae08e002c1586517355e417f459"
+        "ref": "1dc287a2c27f1a9d46b8629012f6b8bd47d868d3"
       },
       "categories": [
         "other"
@@ -410,7 +410,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-ops-mission-control",
-        "ref": "461bdb170a3da2d6bd05579a880ee7742c40a4ae"
+        "ref": "756dee3a42de14b62830dbcf9d26acba0d6648f9"
       },
       "categories": [
         "oncall-ops"
