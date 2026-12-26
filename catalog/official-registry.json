@@ -75,7 +75,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-agent-worlds",
-        "ref": "9ba160acbb485894f9a8e7dfbe4cc8da5cd36951"
+        "ref": "e664312cdb694dc03961f5f588df66a61d75fb14"
       },
       "categories": [
         "agents-automation"
@@ -120,7 +120,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-auto-research",
-        "ref": "294c180516082b746dabd79f77007f854f103786"
+        "ref": "ff156b8a5208e14e4affb603a0774158444412ae"
       },
       "categories": [
         "research-writing"
@@ -225,7 +225,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-crew-companion",
-        "ref": "e84d68868399647b39fa837e935debe18041c9b4"
+        "ref": "3ad1470d18a22cff2eb8a99834c279936bc9bdab"
       },
       "categories": [
         "other"
@@ -242,7 +242,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-design-critique",
-        "ref": "0f54434d28a2fb8515d9b39878eef29bbd07646b"
+        "ref": "ca3124c4b151d2da42841ecf52a754190751af81"
       },
       "categories": [
         "productivity"
@@ -309,7 +309,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/KiroCrewCaptain/kirocrew-app-issue-radar",
-        "ref": "fb3dbc6534efc6e5dc9295a3b2d5eb39d24e8ea7"
+        "ref": "00934c111362c679063fbf034b2ad4daf9decd55"
       },
       "categories": [
         "developer-tools"
