@@ -836,7 +836,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/l3aki/LinearBoard",
-        "ref": "83fe988cc711da7a9f77889560e4388a38d47504"
+        "ref": "f28d9892392b9b69f989bbfb7e1ad44c781751df"
       },
       "author": {
         "name": "l3aki",
@@ -846,7 +846,7 @@
       "categories": [
         "productivity"
       ],
-      "note": "Individual author; public repo, MIT, pinned to the v0.4.0 main commit. NOT read-only: in-gateway Python routes call Linear with the personal API key the owner saves per workspace (masked data/secrets/) and move issues; writes are owner-only, any dashboard session can read. Needs a trust grant."
+      "note": "Individual author; public repo, MIT, pinned to v0.5.1 main commit. NOT read-only: in-gateway routes move Linear issues with the owner's key per workspace (masked data/secrets/), any session reads them; owner-only .md reads in a set folder; page opens chats with issue text as a draft. Needs trust."
     },
     {
       "name": "usage-lens",
