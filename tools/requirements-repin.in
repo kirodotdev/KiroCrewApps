@@ -1,0 +1,9 @@
+# What tools/repin.py imports at run time, and nothing else: validate.py needs
+# jsonschema[format]. No test tooling, no boto3 (signing only), no cryptography
+# (signature checks only); the re-pin job holds a write token.
+#
+# Regenerate the lock after changing this file:
+#   uv pip compile --generate-hashes --python-version 3.12 \
+#     --python-platform x86_64-unknown-linux-gnu \
+#     tools/requirements-repin.in -o tools/requirements-repin.lock
+jsonschema[format]==4.26.0

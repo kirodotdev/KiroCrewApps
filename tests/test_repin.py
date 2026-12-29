@@ -410,10 +410,37 @@ def test_the_pr_body_holds_only_validated_values():
 WORKFLOW = (ROOT / ".github" / "workflows" / "repin.yml").read_text()
 
 
+def workflow_job(name):
+    match = re.search(rf"^  {name}:\n((?:    .*\n|\n)+)", WORKFLOW, re.M)
+    assert match, name
+    return match.group(1)
+
+
 def test_the_workflow_grants_write_to_its_one_job_only():
     assert re.search(r"^permissions: \{\}$", WORKFLOW, re.M)
-    grants = re.findall(r"^\s+(contents|pull-requests|issues|actions|id-token): (\w+)$", WORKFLOW, re.M)
-    assert sorted(grants) == [("contents", "write"), ("pull-requests", "write")]
+    grant = r"^\s+(contents|pull-requests|issues|actions|id-token): (\w+)$"
+    assert sorted(re.findall(grant, WORKFLOW, re.M)) == [
+        ("contents", "read"),
+        ("contents", "write"),
+        ("pull-requests", "write"),
+    ]
+    assert re.findall(grant, workflow_job("check"), re.M) == [("contents", "read")]
+    assert sorted(re.findall(grant, workflow_job("repin"), re.M)) == [
+        ("contents", "write"),
+        ("pull-requests", "write"),
+    ]
+
+
+def test_the_write_job_installs_only_hash_locked_packages():
+    job = workflow_job("repin")
+    assert "needs: check" in job
+    installs = re.findall(r"pip install (.*)", job)
+    assert installs == ["--require-hashes --no-deps -r tools/requirements-repin.lock"]
+    assert "pytest" not in job
+    lock = (ROOT / "tools" / "requirements-repin.lock").read_text()
+    pins = re.findall(r"^([\w.-]+)==\S+ \\$", lock, re.M)
+    assert "jsonschema" in pins and "pytest" not in pins
+    assert lock.count("--hash=sha256:") >= len(pins)
 
 
 def test_every_action_is_pinned_to_a_commit():
