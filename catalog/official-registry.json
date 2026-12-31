@@ -54,6 +54,18 @@
       "note": "Community app by an individual author. Pinned to the release branch because main deliberately tracks no build output - release is main plus one generated commit carrying frontend/dist and ui/dist, so the install needs no Node on the target machine."
     },
     {
+      "name": "agent-factory",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/colorzhang/kirocrew-app-agent-factory",
+        "ref": "b8d0bc6e078a13b29657187d9e5ffd221022374c"
+      },
+      "categories": [
+        "agents-automation"
+      ],
+      "note": "Individual author, Apache-2.0; pinned to a 0.3.0 commit, build output committed. Demo mode spends nothing. Factory mode is NOT read-only: runs lead + helper sessions on the owner's Kiro credits, creates and pushes private GitHub repos with the owner's token, calls Bedrock with their AWS credentials."
+    },
+    {
       "name": "agent-rd-team",
       "source": {
         "type": "git",
