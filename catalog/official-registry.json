@@ -751,7 +751,7 @@
       "source": {
         "type": "git",
         "url": "https://github.com/Sibakeny/agent-harness-kit",
-        "ref": "45fb4dbb7945847df50284fcc1d0c6871986fea2"
+        "ref": "73bf450ff9c36cf1e63189133dd63cf3848ed2ce"
       },
       "author": {
         "name": "Sibakeny",
@@ -761,7 +761,7 @@
       "categories": [
         "developer-tools"
       ],
-      "note": "Individual author; public repo, MIT, pinned to a main commit. NOT read-only: owner-only loopback backend reads agent files and session records, writes project agents and backups; page makes/saves agents via /api/agents/templates + /detail (prefix also: delete, reset, MCP). Needs a trust grant."
+      "note": "Individual author; public, MIT, pinned v0.3.0. NOT read-only: owner-only backend reads agent/session/usage files, writes project agents+backups, starts agents; page saves agents (/detail also: delete, reset, MCP), can approve any prompt. Owner factory merges PRs, QA runs PR code. Needs trust grant."
     },
     {
       "name": "github-projects",
